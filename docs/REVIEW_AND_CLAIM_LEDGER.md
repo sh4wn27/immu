@@ -1,0 +1,67 @@
+# PDF Review and Claim Ledger
+
+Reviewed September 5, 2026: all 10 pages of
+`Immu_Project_Review_and_Research_Plan.pdf`, then the local code, source ledger,
+development log and manuscript. The separate `immu_transcript.pdf` cited by the
+review was not present here; manuscript observations below refer to the local
+`docs/manuscript/paper.tex`. The numerical reproduction of all old manuscript
+tables is reported by the supplied review, not newly performed in this change.
+
+## Assessment
+
+The PDF's priority is supported by the local implementation: `build_tables.py`
+constructed Zipf frequencies with random jitter while attributing them to
+AFND; the previous fetcher performed no download. Consequently, the old
+results cannot support empirical population or clinical claims. Fixing input
+provenance and verifying exact matching is an appropriate first milestone.
+
+The proposed CXCR4-dependent homing/immune-shielding trade-off is a separate
+research branch. Public allele frequencies cannot identify its transition
+rates. A future model must label assumed inputs and report conditional
+constraints, as the PDF specifies, until appropriate functional data exist.
+
+## Claim Ledger
+
+| Claim or issue | Evidence / status | Action |
+| --- | --- | --- |
+| Existing manuscript uses real AFND data | Contradicted by former generator and development log | Old outputs marked synthetic; provenance ledger corrected; default unverified input loading blocked |
+| Generator sample counts describe actual studies | Invented constants in former generator | Removed from new synthetic outputs; historical inputs preserved |
+| AFND fetch command downloads observations | Former implementation wrote empty stubs | Replaced with explicit sample-ID retrieval, snapshots and count validation |
+| Coating tolerates 1-2 HLA mismatches | No quantitative calibration supplied | Unsupported; keep genetics and coating branches separate |
+| Equity improved by about 85% | PDF reports a synthetic ratio reduction while the absolute gap grows | Do not preserve as empirical conclusion; report absolute and relative changes separately |
+| Larger absolute gains in underserved populations | Contradicted by synthetic values reproduced in PDF page 2 | Manuscript rewrite pending |
+| Host attack on donor cells is GVHD | Figure caption reverses immune direction per PDF page 3 | Manuscript/figure correction pending; define coated cell population |
+| Draft single-locus partial-match expression is valid | Fails the PDF's f=(0.5,0.5) example | Correct exact distribution and enumeration tests implemented |
+| Displayed entropy and prose agree | PDF identifies inconsistent values | New pilot entropy is machine-readable; historical prose rewrite pending |
+| Existing LD panel uses observed haplotypes | Existing figure code modifies simulated match outcomes | Relabel or replace before reuse; no haplotype claim in this database |
+| Independent populations are statistically paired | Existing resampling logic does not justify pairing | Repair before full population analysis; new one-locus pilot uses exact MC bounds |
+| Pair compatibility estimates donor-search success | Missing registry composition, counts and availability model | No registry or transplant extrapolation in pilot |
+| Current pilot is independently validated population truth | AFND lists Leiden source as unpublished | Source-traceable only; typing accuracy and representativeness not independently established |
+
+## Completed Milestone
+
+- One archived AFND sample/locus, full manifest, checksums and SQLite import.
+- Strict input validation and comparison of processed AFND rows to source HTML.
+- Exact single-locus probabilities, independent enumeration tests, multi-locus
+  convolution and a seeded empirical Monte Carlo check.
+- Corrected synthetic-generator labels and directories, and prominent draft
+  notices. Historical manuscripts/figures have not been scientifically rewritten.
+
+The pilot result is in [validation.json](../data/empirical/afnd_3257_A_2026-09-05/validation.json).
+Its full-match probability is about 3.88% for a random same-sample HWE pair at
+HLA-A alone. It is not a multi-locus transplant match rate or donor availability.
+
+## Remaining Milestones
+
+Prioritize a second well-documented population sample and nomenclature
+verification; then expand locus coverage, repair multi-population uncertainty,
+and regenerate the empirical analysis and text together. Prefer a published
+source for the next sample. NMDP access should be investigated only when its
+haplotype data are needed; no registration, license acceptance or download was
+performed here.
+
+For the coating branch, extract source-specific homing and immune-function
+evidence before implementing the competing-rate model. Preserve the PDF's
+separation between accessibility, proliferation, killing and functional
+migration measurements. No experimental work or molecular modelling has been
+performed in this milestone.

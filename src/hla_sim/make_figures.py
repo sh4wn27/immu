@@ -550,6 +550,15 @@ def figure_alt_tau() -> Path:
 
 
 def main() -> None:
+    raise SystemExit(
+        "Legacy manuscript figures use synthetic inputs and need the research-review repairs. "
+        "They are preserved as a development record. Use hla_sim.database and hla_sim.exact "
+        "for the empirical pilot; see docs/DATABASE.md."
+    )
+
+
+def _legacy_main() -> None:
+    """Preserved historical pipeline; not an empirical publication workflow."""
     _setup()
     if not RESULTS.exists():
         raise SystemExit(

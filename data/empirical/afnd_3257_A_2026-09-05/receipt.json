@@ -1,0 +1,24 @@
+{
+  "population": "Netherlands Leiden",
+  "sample_id": "3257",
+  "locus": "A",
+  "accessed": "2026-09-05",
+  "sample_size": 1305,
+  "source_url": "https://www.allelefrequencies.net/hla6006a.asp?hla_population=3257&hla_locus=A&hla_show=%3E",
+  "sources": [
+    {
+      "path": "frequencies.html",
+      "url": "https://www.allelefrequencies.net/hla6006a.asp?hla_population=3257&hla_locus=A&hla_show=%3E",
+      "sha256": "4af62a811f51cf6b77c428d2b874fd3fa78fc909e103c55601bbc2ccc2da8abf"
+    },
+    {
+      "path": "population.html",
+      "url": "https://www.allelefrequencies.net/pop6001c.asp?pop_id=3257",
+      "sha256": "1e1da2c02d2f4a1eac1390d571bad52573e0700ca0b66ae700f1e1ef46bec458"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "5aa42797c95f4b45c02c40f02f5dda787f5553fa0b1ac50dcb4856626de3d2bf"
+  }
+}

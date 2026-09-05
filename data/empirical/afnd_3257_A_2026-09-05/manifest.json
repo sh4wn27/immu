@@ -1,0 +1,46 @@
+{
+  "dataset_id": "afnd-3257-A-2026-09-05",
+  "kind": "empirical",
+  "provider": "AFND",
+  "population": "Netherlands Leiden",
+  "sample_id": "3257",
+  "study_year": 2008,
+  "study_year_basis": "AFND population page Test date; not a publication year",
+  "sample_size": 1305,
+  "locus": "A",
+  "typing_resolution": "2-field",
+  "typing_methods": "SSP, Sequencing",
+  "sample_context": "Blood Donor; Leiden and immediate vicinity; urban and rural",
+  "citation": "Willem Verduijn. Netherlands Leiden, AFND population 3257. Test date 2008. Publication details: Unpublished. Database: Gonzalez-Galarza et al. (2020), Nucleic Acids Research 48:D783-D788.",
+  "source_url": "https://www.allelefrequencies.net/hla6006a.asp?hla_population=3257&hla_locus=A&hla_show=%3E",
+  "accessed": "2026-09-05",
+  "rounding_tolerance": 0.0,
+  "preprocessing": [
+    "Retrieved the complete positive-frequency query: 29 of 29 rows, one page. Zero-frequency rows are excluded by the source query and contribute zero mass.",
+    "Parsed the allele-frequency decimal column, not the percentage of individuals carrying an allele.",
+    "Retained source allele labels, displayed decimal frequencies and sample sizes unchanged; no aggregation, allele truncation, imputation or renaming.",
+    "All 29 displayed positive alleles have two fields. Their frequencies sum to 1.0; no missing-mass correction or rounding normalization is needed."
+  ],
+  "limitations": [
+    "Underlying study is unpublished according to AFND; this is source-traceable data, not independent verification of typing accuracy.",
+    "One local population sample and one locus cannot establish ancestry disparities or registry donor availability.",
+    "Allele syntax is checked; names have not been independently validated against a pinned IPD-IMGT/HLA release.",
+    "Displayed frequencies are rounded; Monte Carlo checks do not measure frequency-estimation uncertainty."
+  ],
+  "sources": [
+    {
+      "path": "frequencies.html",
+      "url": "https://www.allelefrequencies.net/hla6006a.asp?hla_population=3257&hla_locus=A&hla_show=%3E",
+      "sha256": "4af62a811f51cf6b77c428d2b874fd3fa78fc909e103c55601bbc2ccc2da8abf"
+    },
+    {
+      "path": "population.html",
+      "url": "https://www.allelefrequencies.net/pop6001c.asp?pop_id=3257",
+      "sha256": "1e1da2c02d2f4a1eac1390d571bad52573e0700ca0b66ae700f1e1ef46bec458"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "5aa42797c95f4b45c02c40f02f5dda787f5553fa0b1ac50dcb4856626de3d2bf"
+  }
+}

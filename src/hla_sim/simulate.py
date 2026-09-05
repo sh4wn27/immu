@@ -35,18 +35,30 @@ class AlleleFrequencyTable:
     freqs: np.ndarray     # shape (n_alleles,), normalized to sum=1
 
     @classmethod
-    def from_tsv(cls, path: Path) -> "AlleleFrequencyTable":
+    def from_tsv(cls, path: Path, *, allow_synthetic: bool = False) -> "AlleleFrequencyTable":
+        """Load explicit synthetic fixtures only; empirical data needs a manifest.
+
+        Use database.load_dataset for empirical runs so missing evidence cannot
+        silently turn generated tables into population measurements.
+        """
+        from .database import validate_frequencies
+
+        if not allow_synthetic:
+            raise ValueError("Unverified TSV blocked. Import a source manifest with hla_sim.database "
+                             "and use load_dataset; synthetic fixtures require allow_synthetic=True.")
+        if not path.read_text().startswith("# SYNTHETIC"):
+            raise ValueError("Synthetic fixture must start with '# SYNTHETIC'")
         df = pd.read_csv(path, sep="\t", comment="#")
         if df.empty:
             raise ValueError(
                 f"Empty allele table at {path}. Run `python -m hla_sim.fetch_afnd` "
                 f"and populate real AFND data first."
             )
-        freqs = df["frequency"].to_numpy(dtype=float)
-        freqs = freqs / freqs.sum()
         # Parse population and locus from filename: afnd_<pop>_<locus>.tsv
         stem = path.stem.split("_", 1)[1]
         pop, locus = stem.rsplit("_", 1)
+        freqs, _ = validate_frequencies(df["allele"].tolist(), df["frequency"], locus,
+                                        rounding_tolerance=0.001)
         return cls(population=pop.replace("_", " "),
                    locus=locus,
                    alleles=df["allele"].to_numpy(),
@@ -199,16 +211,12 @@ def run_all_populations(
     rows = []
     matches_by_pop: dict[str, np.ndarray] = {}
     for pop in populations:
-        try:
-            tables = {
-                locus: AlleleFrequencyTable.from_tsv(
-                    data_dir / f"afnd_{pop.replace(' ', '_').replace('(','').replace(')','')}_{locus}.tsv"
-                )
-                for locus in LOCI
-            }
-        except ValueError as err:
-            print(f"Skipping {pop}: {err}")
-            continue
+        tables = {
+            locus: AlleleFrequencyTable.from_tsv(
+                data_dir / f"afnd_{pop.replace(' ', '_').replace('(','').replace(')','')}_{locus}.tsv"
+            )
+            for locus in LOCI
+        }
         matches = simulate_population(tables, n_pairs=n_pairs, rng=rng)
         matches_by_pop[pop] = matches
         for tau in (0, 1, 2):

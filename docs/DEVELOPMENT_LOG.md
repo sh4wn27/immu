@@ -1,4 +1,9 @@
 # Development Log — HLA Equity Simulation
+
+> September 5, 2026 correction: historical claims below about AFND calibration,
+> real-data results and confirmed equity hypotheses are unsupported. Existing
+> outputs are synthetic. The new [database pilot](DATABASE.md) is source-traceable
+> and separate. See the [review and claim ledger](REVIEW_AND_CLAIM_LEDGER.md).
 **Author:** Huanxuan (Shawn) Li — TJHSST  
 **Project repo:** `immu/`  
 **Last updated:** 2026-05-07

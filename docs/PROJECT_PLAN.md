@@ -1,5 +1,10 @@
 # Project Plan — HLA Equity Simulation Paper
 
+> Superseded for current work by the September 5, 2026 PDF review and
+> [database implementation notes](DATABASE.md). This historical plan assumes
+> empirical inputs and coating effects that have not been established. Existing
+> manuscript outputs are synthetic. See [claim ledger](REVIEW_AND_CLAIM_LEDGER.md).
+
 **Title (working):** Modeling the equity impact of partial HLA mismatch tolerance via biodegradable stealth coatings: a population-genetics simulation.
 
 **Author:** Huanxuan (Shawn) Li — TJHSST.  

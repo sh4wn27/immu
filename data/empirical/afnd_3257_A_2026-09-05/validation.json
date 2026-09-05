@@ -1,0 +1,28 @@
+{
+  "dataset_id": "afnd-3257-A-2026-09-05",
+  "population": "Netherlands Leiden",
+  "locus": "A",
+  "manifest_sha256": "4434998b221e66394d6387fa74d01c663aee6f8ece90070e4f3d5aa580206a08",
+  "python_version": "3.13.3",
+  "numpy_version": "2.4.4",
+  "n_pairs": 100000,
+  "seed": 20260424,
+  "exact": [
+    0.5424378714599999,
+    0.4187586172320001,
+    0.038803511308000006
+  ],
+  "monte_carlo": [
+    0.54286,
+    0.41852,
+    0.03862
+  ],
+  "tolerance": [
+    0.007887166798188681,
+    0.007810638398970037,
+    0.003063596192122082
+  ],
+  "passed": true,
+  "entropy_bits": 3.3122780833163534,
+  "interpretation": "Single-locus random-pair compatibility under HWE; not registry availability"
+}

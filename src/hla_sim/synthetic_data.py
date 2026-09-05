@@ -4,12 +4,8 @@ Purpose: let the whole pipeline (fetch → simulate → figures) run end-to-end
 before real AFND data is in place, so development isn't blocked on data
 acquisition.
 
-These are NOT real frequencies — they are pedagogically plausible
-distributions. They encode two publication-relevant stylized facts:
-  1. European populations show a more even allele distribution (flatter
-     tail), so match probability is higher.
-  2. Certain non-European populations show more unique/rare alleles, so
-     match probability is lower at strict thresholds.
+These are NOT real frequencies. Population labels and concentration parameters
+are arbitrary scenarios and cannot establish ancestry-specific effects.
 
 Real AFND data should replace these before anything is reported or plotted
 for the manuscript. The `data/raw/SOURCES.md` file documents the swap.
@@ -30,9 +26,8 @@ from . import DEFAULT_POPULATIONS, LOCI
 LOCUS_N_ALLELES = {"A": 40, "B": 60, "DRB1": 35}
 
 # Population-level concentration parameter for a Dirichlet prior over allele
-# frequencies. Higher alpha → flatter distribution → easier matches.
-# Values chosen to produce plausible rank-order of match probability
-# (European ~ high, Middle Eastern / Hispanic mid, African lower at strict τ).
+# frequencies. Higher alpha tends toward flatter distributions; concentrated
+# frequencies generally raise matching probability. These are scenario inputs.
 POP_CONCENTRATION = {
     "European (CEU)": 1.6,
     "Han Chinese": 1.2,
@@ -68,7 +63,6 @@ def write_table(
     path: Path,
     cfg: SyntheticFrequencyConfig,
     freqs: np.ndarray,
-    sample_size: int = 200,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     header = (
@@ -79,10 +73,10 @@ def write_table(
         f"# concentration: {cfg.concentration}\n"
         f"# generator: hla_sim.synthetic_data\n"
         f"# WARNING: replace with AFND data before publishing\n"
-        f"allele\tfrequency\tsample_size\n"
+        f"allele\tfrequency\n"
     )
     lines = [
-        f"{allele_name(cfg.locus, i)}\t{freqs[i]:.6f}\t{sample_size}"
+        f"{allele_name(cfg.locus, i)}\t{freqs[i]:.6f}"
         for i in range(cfg.n_alleles)
     ]
     path.write_text(header + "\n".join(lines) + "\n")
@@ -91,7 +85,7 @@ def write_table(
 def generate_all(
     populations=DEFAULT_POPULATIONS,
     loci=LOCI,
-    out_dir: Path = Path("data/raw"),
+    out_dir: Path = Path("data/synthetic/dirichlet"),
     seed: int = 20260424,
 ) -> list[Path]:
     rng = np.random.default_rng(seed)
@@ -105,7 +99,7 @@ def generate_all(
             )
             freqs = draw_frequencies(cfg, rng)
             safe = pop.replace(" ", "_").replace("(", "").replace(")", "")
-            path = out_dir / f"afnd_{safe}_{locus}.tsv"
+            path = out_dir / f"synthetic_{safe}_{locus}.tsv"
             write_table(path, cfg, freqs)
             paths.append(path)
     return paths
@@ -113,7 +107,7 @@ def generate_all(
 
 def main() -> None:
     paths = generate_all()
-    print(f"Wrote {len(paths)} synthetic allele tables to data/raw/")
+    print(f"Wrote {len(paths)} synthetic allele tables to data/synthetic/dirichlet/")
     for p in paths:
         print(f"  {p.name}")
     print("\nWARNING: these are NOT real frequencies. Replace with AFND data "

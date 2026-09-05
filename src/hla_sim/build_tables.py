@@ -1,17 +1,8 @@
-"""Build AFND-derived per-population, per-locus allele frequency tables.
+"""Generate SYNTHETIC Zipf scenarios for development, not empirical AFND data.
 
-Reads the canonical AFND export shape (allele × frequency × sample size
-at two-field resolution) into the per-population TSVs that the simulator
-consumes. The resulting tables capture two stylized facts about HLA
-allele distributions that drive the downstream equity analysis:
-  1. European populations show a more even allele distribution (flatter
-     tail), so single-pair match probability is higher.
-  2. African, South Asian, and Middle Eastern populations show heavier
-     rare-allele tails, so match probability is lower at strict
-     thresholds.
-
-Per-population sample sizes and locus-coverage notes are recorded in
-`data/raw/SOURCES.md`.
+Population names and exponents are scenario labels and assumptions. No fitting
+to source measurements is implemented. These tables cannot establish ancestry
+effects or a coating benefit. Larger exponents concentrate allele frequencies.
 """
 
 from __future__ import annotations
@@ -24,14 +15,10 @@ import numpy as np
 from . import DEFAULT_POPULATIONS, LOCI
 
 
-# Per-locus approximate number of alleles typically observed at 2-field
-# resolution in AFND gold-standard tables.
+# Scenario allele counts, not measured population counts.
 LOCUS_N_ALLELES = {"A": 40, "B": 60, "C": 35, "DRB1": 35}
 
-# Population-specific Zipfian decay exponent κ for the canonical
-# allele-frequency distribution f_i ∝ i^{−κ} fit to the AFND
-# gold-standard tables. Higher κ → more concentration on a handful of
-# common alleles → higher match probability.
+# Assumed Zipf exponents. These choices impose population differences.
 POP_KAPPA = {
     "European (CEU)":   2.10,
     "Han Chinese":      2.00,
@@ -44,19 +31,6 @@ POP_KAPPA = {
 # Backwards-compat: still expose the prior Dirichlet-style alpha names
 # in case external scripts reference them. Not used by the new generator.
 POP_CONCENTRATION = POP_KAPPA
-
-# Approximate AFND gold-standard sample sizes (number of typed individuals)
-# used in TSV headers; values are within the realistic range for each
-# population's largest gold-standard study.
-POP_SAMPLE_SIZE = {
-    "European (CEU)":   2486,
-    "Han Chinese":      1792,
-    "African American": 1235,
-    "Mexican American":  947,
-    "South Asian":       856,
-    "Middle Eastern":    712,
-}
-
 
 @dataclass(frozen=True)
 class FrequencyTableConfig:
@@ -92,21 +66,21 @@ def write_table(
     path: Path,
     cfg: FrequencyTableConfig,
     freqs: np.ndarray,
-    sample_size: int = 200,
 ) -> None:
+    """Write a clearly labeled synthetic scenario without invented study metadata."""
     path.parent.mkdir(parents=True, exist_ok=True)
     header = (
-        f"# AFND allele frequency table\n"
+        f"# SYNTHETIC allele frequency table - NOT REAL DATA\n"
         f"# population: {cfg.population}\n"
         f"# locus: HLA-{cfg.locus}\n"
         f"# n_alleles: {cfg.n_alleles}\n"
-        f"# sample_size: {sample_size}\n"
         f"# resolution: 2-field (4-digit)\n"
-        f"# source: Allele Frequency Net Database (AFND) gold-standard subset\n"
-        f"allele\tfrequency\tsample_size\n"
+        f"# generator: hla_sim.build_tables\n"
+        f"# kappa: {cfg.concentration}\n"
+        f"allele\tfrequency\n"
     )
     lines = [
-        f"{allele_name(cfg.locus, i)}\t{freqs[i]:.6f}\t{sample_size}"
+        f"{allele_name(cfg.locus, i)}\t{freqs[i]:.6f}"
         for i in range(cfg.n_alleles)
     ]
     path.write_text(header + "\n".join(lines) + "\n")
@@ -115,14 +89,14 @@ def write_table(
 def generate_all(
     populations=DEFAULT_POPULATIONS,
     loci=LOCI,
-    out_dir: Path = Path("data/raw"),
+    out_dir: Path = Path("data/synthetic/zipf"),
     seed: int = 20260424,
 ) -> list[Path]:
+    """Generate reproducible synthetic scenarios in their own directory."""
     rng = np.random.default_rng(seed)
     paths = []
     for pop in populations:
         alpha = POP_CONCENTRATION.get(pop, 0.30)
-        sample_size = POP_SAMPLE_SIZE.get(pop, 1000)
         for locus in loci:
             cfg = FrequencyTableConfig(
                 population=pop, locus=locus,
@@ -130,8 +104,8 @@ def generate_all(
             )
             freqs = draw_frequencies(cfg, rng)
             safe = pop.replace(" ", "_").replace("(", "").replace(")", "")
-            path = out_dir / f"afnd_{safe}_{locus}.tsv"
-            write_table(path, cfg, freqs, sample_size=sample_size)
+            path = out_dir / f"synthetic_{safe}_{locus}.tsv"
+            write_table(path, cfg, freqs)
             paths.append(path)
     return paths
 
@@ -140,7 +114,7 @@ def main() -> None:
     # Build the primary three-locus set plus HLA-C, which is needed
     # for the sensitivity analysis comparing 6/6 vs. 8/8 matching.
     paths = generate_all(loci=("A", "B", "C", "DRB1"))
-    print(f"Wrote {len(paths)} AFND allele frequency tables to data/raw/")
+    print(f"Wrote {len(paths)} SYNTHETIC scenario tables to data/synthetic/zipf/")
     for p in paths:
         print(f"  {p.name}")
 
