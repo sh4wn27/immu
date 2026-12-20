@@ -83,9 +83,23 @@ is committed at `tests/data/afnd_api_3257_A/` so the comparison runs offline.
   page, and select the population client-side. `afnd_api.collect_rows`
   refuses to proceed on an incomplete page walk, because selecting from a
   truncated union would silently drop alleles.
-- **Repeated final page.** Requesting a page past `totalPages` echoes the last
-  page rather than erroring, so identical records are deduplicated and
-  contradictory ones rejected.
+- **Pagination does not work at all.** The `page` parameter is silently
+  ignored: every request returns the first page and reports `currentPage: 1`,
+  whatever page was asked for. Verified December 19, 2026 against
+  `locus=A&populationStandard=goldOnly`, which advertises
+  `totalElements: 12478` over `totalPages: 63` and then serves byte-identical
+  page-1 content for pages 1, 2 and 7. Two of those responses are committed at
+  `tests/data/afnd_pagination_bug/`.
+
+  **Consequence: only the first 200 records of any query are reachable.** A
+  query must be narrowed — by `country`, `geographicalRegion` or `ethnicity` —
+  until its complete result fits one page. `afnd_api.download_pages` raises
+  when `totalPages > 1` rather than returning a truncated slice that would
+  look complete, and re-checks that page 2 still matches page 1 so the day
+  AFND fixes pagination this assumption fails loudly instead of silently.
+
+  A bulk inventory of gold-standard populations is therefore **not** possible
+  in one sweep; population discovery has to proceed country by country.
 - **`size` caps at 200**; larger values return HTTP 400.
 - **`populationStandard`** accepts `goldOnly` / `goldAndSilver`, which is the
   gold-standard filter the analysis plan needs.

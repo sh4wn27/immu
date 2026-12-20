@@ -14,6 +14,7 @@ from hla_sim.afnd_api import (
     MAX_PAGE_SIZE,
     build_query,
     collect_rows,
+    download_pages,
     parse_page,
     prepare_snapshot,
     select_population,
@@ -186,6 +187,57 @@ def test_snapshot_refuses_to_overwrite_differing_bytes(tmp_path):
     with pytest.raises(ValueError, match="Refusing to replace"):
         prepare_snapshot([page(changed)], ["https://example.invalid/1"], tmp_path, 3257, "A",
                          "2026-12-19")
+
+
+class _FakeResponse:
+    def __init__(self, content):
+        self.content = content
+
+    def raise_for_status(self):
+        return None
+
+
+class _FakeSession:
+    """Serves page 1 for every request, as AFND actually does."""
+
+    def __init__(self, body):
+        self.body = body
+        self.urls = []
+
+    def get(self, url, timeout=None):
+        self.urls.append(url)
+        return _FakeResponse(self.body)
+
+
+def test_download_refuses_a_result_set_larger_than_one_page():
+    """AFND ignores `page`, so a multi-page result is unreachable, not truncatable."""
+    body = page([record("A*01:01", 1.0)], current=1, total_pages=63, total=12478)
+    session = _FakeSession(body)
+    with pytest.raises(ValueError, match="ignores the page parameter"):
+        download_pages("A", session=session, populationStandard="goldOnly")
+    assert len(session.urls) == 1, "must fail before walking pages it cannot reach"
+
+
+def test_download_accepts_a_single_page_result():
+    body = page([record("A*01:01", 0.5), record("A*02:01", 0.5)])
+    session = _FakeSession(body)
+    pages, urls = download_pages("A", session=session, country="Netherlands")
+    assert pages == [body]
+    assert len(urls) == 1
+
+
+def test_download_detects_restored_pagination():
+    """If page 2 ever differs, the one-page completeness argument breaks."""
+    class Changing(_FakeSession):
+        def get(self, url, timeout=None):
+            self.urls.append(url)
+            if "page=2" in url:
+                return _FakeResponse(page([record("A*03:01", 1.0)]))
+            return _FakeResponse(self.body)
+
+    session = Changing(page([record("A*01:01", 1.0)]))
+    with pytest.raises(ValueError, match="pagination behaviour changed"):
+        download_pages("A", session=session, country="Netherlands")
 
 
 def test_snapshot_requires_a_url_per_archived_page(tmp_path):

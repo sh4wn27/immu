@@ -198,24 +198,41 @@ def prepare_snapshot(pages: list[bytes], urls: list[str], out_dir: Path,
 
 def download_pages(locus: str, *, session: requests.Session | None = None,
                    **filters: str) -> tuple[list[bytes], list[str]]:
-    """Walk every page of one query, returning raw bytes and the URLs used."""
+    """Retrieve one query's results, returning raw bytes and the URLs used.
+
+    AFND ignores the ``page`` parameter: every request returns the first page
+    and reports ``currentPage: 1`` regardless (verified December 19, 2026
+    against ``locus=A&populationStandard=goldOnly``, which claims 63 pages and
+    serves page 1 for all of them). A result set larger than one page is
+    therefore unreachable, and this raises rather than returning a silently
+    truncated slice that would look complete.
+    """
     client = session or requests.Session()
-    pages: list[bytes] = []
-    urls: list[str] = []
-    page = 1
-    while True:
-        url = build_query(locus, page, **filters)
-        response = client.get(url, timeout=60)
-        response.raise_for_status()
-        payload = parse_page(response.content)
-        pages.append(response.content)
-        urls.append(url)
-        total = payload["totalPages"]
-        if total > MAX_PAGES:
-            raise ValueError(f"Query spans {total} pages; narrow the filters")
-        if page >= total:
-            return pages, urls
-        page += 1
+    url = build_query(locus, 1, **filters)
+    response = client.get(url, timeout=60)
+    response.raise_for_status()
+    payload = parse_page(response.content)
+
+    total_pages = payload["totalPages"]
+    if total_pages > 1:
+        raise ValueError(
+            f"Query returns {payload['totalElements']} records over "
+            f"{total_pages} pages, but AFND ignores the page parameter and "
+            f"serves only the first {MAX_PAGE_SIZE}. Narrow the filters "
+            f"(for example add country=) until the result fits one page."
+        )
+
+    pages, urls = [response.content], [url]
+    second = build_query(locus, 2, **filters)
+    probe = client.get(second, timeout=60)
+    probe.raise_for_status()
+    if probe.content != response.content:
+        raise ValueError(
+            "AFND returned different content for page 2 of a single-page "
+            "result; pagination behaviour changed and this module's "
+            "completeness check is no longer valid"
+        )
+    return pages, urls
 
 
 def main() -> None:

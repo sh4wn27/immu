@@ -40,6 +40,7 @@ constraints, as the PDF specifies, until appropriate functional data exist.
 
 | AFND `.asp` fetch path still works | Contradicted December 19, 2026: `hla6006a.asp`, `pop6001c.asp` and `extaccess.asp` all return 404; the site now serves a JSON API | Replaced by `hla_sim.afnd_api`; equivalence to the pilot verified byte for byte |
 | API `populationId` parameter filters results | Contradicted by probe: the parameter is accepted and silently ignored, returning the unfiltered set | Narrow by country/region/ethnicity, archive every page, select client-side; incomplete page walks rejected |
+| API results can be paged through | Contradicted December 19, 2026: `page` is silently ignored; pages 1, 2 and 7 of a 63-page result return byte-identical page-1 content | Only the first 200 records of a query are reachable; queries must be narrowed until complete in one page, and oversized queries now raise |
 
 ## Completed Milestone
 
