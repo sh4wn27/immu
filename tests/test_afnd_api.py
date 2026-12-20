@@ -1,0 +1,194 @@
+"""Retrieval boundaries for the AFND JSON API and agreement with the pilot.
+
+The decisive test is :func:`test_api_pages_reproduce_the_pilot_table`: the API
+path must rebuild the archived HTML-era pilot table byte for byte, or the
+migration silently changes the data behind every published number.
+"""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from hla_sim.afnd_api import (
+    MAX_PAGE_SIZE,
+    build_query,
+    collect_rows,
+    parse_page,
+    prepare_snapshot,
+    select_population,
+)
+from hla_sim.database import sha256
+
+PILOT = Path(__file__).resolve().parents[1] / "data/empirical/afnd_3257_A_2026-09-05"
+API_PAGES = Path(__file__).resolve().parent / "data/afnd_api_3257_A"
+
+
+def page(records, *, current=1, total_pages=1, total=None):
+    """Build one API-shaped response page."""
+    return json.dumps({
+        "content": records,
+        "currentPage": current,
+        "totalPages": total_pages,
+        "totalElements": len(records) if total is None else total,
+    }).encode()
+
+
+def record(allele, frequency, *, population_id="3257", population="Netherlands Leiden",
+           sample_size=1305):
+    """Build one API-shaped allele record."""
+    return {
+        "allele": allele, "geneFrequency": frequency, "populationId": population_id,
+        "population": population, "sampleSize": sample_size, "phenoFrequency": 0.0,
+        "calculatedFrequency": None, "ethnicity": "", "countryCode": "NLD",
+    }
+
+
+# --- query construction ----------------------------------------------------
+
+def test_query_requests_positive_frequencies_and_drops_empty_filters():
+    url = build_query("A", 1, country="Netherlands", populationStandard="")
+    assert "showFrequencies=positives" in url
+    assert "country=Netherlands" in url
+    assert "populationStandard=" not in url
+
+
+@pytest.mark.parametrize("size", [0, -1, MAX_PAGE_SIZE + 1])
+def test_query_rejects_unsupported_page_sizes(size):
+    with pytest.raises(ValueError, match="Page size"):
+        build_query("A", 1, size=size)
+
+
+def test_query_rejects_zero_based_pages():
+    with pytest.raises(ValueError, match="one-based"):
+        build_query("A", 0)
+
+
+# --- envelope and pagination ----------------------------------------------
+
+def test_parse_page_rejects_a_changed_envelope():
+    with pytest.raises(ValueError, match="envelope changed"):
+        parse_page(json.dumps({"content": []}).encode())
+
+
+def test_parse_page_rejects_non_json():
+    with pytest.raises(ValueError, match="not JSON"):
+        parse_page(b"<html>404</html>")
+
+
+def test_collect_rows_rejects_a_truncated_page_walk():
+    first = page([record("A*01:01", 0.5)], current=1, total_pages=2, total=2)
+    with pytest.raises(ValueError, match="archive every page"):
+        collect_rows([first])
+
+
+def test_collect_rows_rejects_pages_archived_out_of_order():
+    one = page([record("A*01:01", 0.5)], current=1, total_pages=2, total=2)
+    three = page([record("A*02:01", 0.5)], current=3, total_pages=2, total=2)
+    with pytest.raises(ValueError, match="out of order"):
+        collect_rows([one, three])
+
+
+def test_collect_rows_rejects_a_result_set_that_changed_mid_walk():
+    one = page([record("A*01:01", 0.5)], current=1, total_pages=2, total=2)
+    two = page([record("A*02:01", 0.5)], current=2, total_pages=3, total=9)
+    with pytest.raises(ValueError, match="changed between pages"):
+        collect_rows([one, two])
+
+
+def test_collect_rows_deduplicates_a_repeated_final_page():
+    """The API echoes the last page when asked past totalPages."""
+    records = [record("A*01:01", 0.5), record("A*02:01", 0.5)]
+    rows = collect_rows([page(records)])
+    assert len(rows) == 2
+
+
+def test_collect_rows_rejects_contradictory_duplicates():
+    one = page([record("A*01:01", 0.5)], current=1, total_pages=2, total=2)
+    two = page([record("A*01:01", 0.4)], current=2, total_pages=2, total=2)
+    with pytest.raises(ValueError, match="Conflicting records"):
+        collect_rows([one, two])
+
+
+# --- population selection --------------------------------------------------
+
+def test_select_population_rejects_an_absent_population():
+    rows = [record("A*01:01", 1.0, population_id="9999")]
+    with pytest.raises(ValueError, match="absent from this query"):
+        select_population(rows, 3257, "A")
+
+
+def test_select_population_rejects_inconsistent_sample_sizes():
+    rows = [record("A*01:01", 0.5), record("A*02:01", 0.5, sample_size=99)]
+    with pytest.raises(ValueError, match="Inconsistent sample sizes"):
+        select_population(rows, 3257, "A")
+
+
+def test_select_population_rejects_a_derived_frequency():
+    rows = [record("A*01:01", 0.5), record("A*02:01", 0.5)]
+    rows[1]["calculatedFrequency"] = 0.5
+    with pytest.raises(ValueError, match="derived frequency"):
+        select_population(rows, 3257, "A")
+
+
+def test_select_population_rejects_phenotype_frequencies():
+    rows = [record("A*01:01", 0.5), record("A*02:01", 0.5)]
+    rows[1]["phenoFrequency"] = 0.75
+    with pytest.raises(ValueError, match="phenotype frequency"):
+        select_population(rows, 3257, "A")
+
+
+def test_select_population_rejects_mass_that_does_not_sum_to_one():
+    rows = [record("A*01:01", 0.5), record("A*02:01", 0.2)]
+    with pytest.raises(ValueError, match="missing/excess mass"):
+        select_population(rows, 3257, "A")
+
+
+def test_select_population_ignores_other_populations_in_the_same_query():
+    rows = [
+        record("A*01:01", 0.5), record("A*02:01", 0.5),
+        record("A*03:01", 1.0, population_id="3154", population="Netherlands UMCU",
+               sample_size=64),
+    ]
+    name, table = select_population(rows, 3257, "A")
+    assert name == "Netherlands Leiden"
+    assert [r["allele"] for r in table] == ["A*01:01", "A*02:01"]
+
+
+def test_select_population_orders_by_allele():
+    rows = [record("A*02:01", 0.5), record("A*01:01", 0.5)]
+    _, table = select_population(rows, 3257, "A")
+    assert [r["allele"] for r in table] == ["A*01:01", "A*02:01"]
+
+
+# --- agreement with the archived pilot -------------------------------------
+
+@pytest.mark.skipif(not API_PAGES.exists(), reason="archived API pages not present")
+def test_api_pages_reproduce_the_pilot_table(tmp_path):
+    """The API path must rebuild the HTML-era pilot table byte for byte."""
+    pages = [p.read_bytes() for p in sorted(API_PAGES.glob("api_page_*.json"))]
+    urls = [f"archived:{p.name}" for p in sorted(API_PAGES.glob("api_page_*.json"))]
+    receipt = prepare_snapshot(pages, urls, tmp_path, 3257, "A", "2026-12-19")
+
+    expected = (PILOT / "frequencies.tsv").read_bytes()
+    assert (tmp_path / "frequencies.tsv").read_bytes() == expected
+    assert receipt["table"]["sha256"] == sha256(expected)
+    assert receipt["population"] == "Netherlands Leiden"
+    assert receipt["sample_size"] == 1305
+    assert receipt["retrieval"] == "json-api"
+
+
+def test_snapshot_refuses_to_overwrite_differing_bytes(tmp_path):
+    records = [record("A*01:01", 0.5), record("A*02:01", 0.5)]
+    prepare_snapshot([page(records)], ["https://example.invalid/1"], tmp_path, 3257, "A",
+                     "2026-12-19")
+    changed = [record("A*01:01", 0.25), record("A*02:01", 0.75)]
+    with pytest.raises(ValueError, match="Refusing to replace"):
+        prepare_snapshot([page(changed)], ["https://example.invalid/1"], tmp_path, 3257, "A",
+                         "2026-12-19")
+
+
+def test_snapshot_requires_a_url_per_archived_page(tmp_path):
+    with pytest.raises(ValueError, match="request URL"):
+        prepare_snapshot([page([record("A*01:01", 1.0)])], [], tmp_path, 3257, "A",
+                         "2026-12-19")

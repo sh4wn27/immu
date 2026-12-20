@@ -38,6 +38,9 @@ constraints, as the PDF specifies, until appropriate functional data exist.
 | Pair compatibility estimates donor-search success | Missing registry composition, counts and availability model | No registry or transplant extrapolation in pilot |
 | Current pilot is independently validated population truth | AFND lists Leiden source as unpublished | Source-traceable only; typing accuracy and representativeness not independently established |
 
+| AFND `.asp` fetch path still works | Contradicted December 19, 2026: `hla6006a.asp`, `pop6001c.asp` and `extaccess.asp` all return 404; the site now serves a JSON API | Replaced by `hla_sim.afnd_api`; equivalence to the pilot verified byte for byte |
+| API `populationId` parameter filters results | Contradicted by probe: the parameter is accepted and silently ignored, returning the unfiltered set | Narrow by country/region/ethnicity, archive every page, select client-side; incomplete page walks rejected |
+
 ## Completed Milestone
 
 - One archived AFND sample/locus, full manifest, checksums and SQLite import.
@@ -46,6 +49,19 @@ constraints, as the PDF specifies, until appropriate functional data exist.
   convolution and a seeded empirical Monte Carlo check.
 - Corrected synthetic-generator labels and directories, and prominent draft
   notices. Historical manuscripts/figures have not been scientifically rewritten.
+
+### December 19, 2026 — retrieval path restored
+
+- AFND retired the scraped `.asp` pages; `hla_sim.fetch_afnd` could no longer
+  download. `hla_sim.afnd_api` retrieves through the documented JSON API and
+  preserves the same guarantees: archived source bytes, checksums, completeness
+  checks, no automatic import, and a receipt that is not a manifest.
+- A live API fetch of population 3257 locus A reproduces the pilot
+  `frequencies.tsv` byte for byte, so no published number moves. One archived
+  API page is committed for an offline regression test.
+- This restores the ability to collect data. It does **not** add a population:
+  the database still holds one empirical dataset, and every manuscript number
+  remains synthetic.
 
 The pilot result is in [validation.json](../data/empirical/afnd_3257_A_2026-09-05/validation.json).
 Its full-match probability is about 3.88% for a random same-sample HWE pair at

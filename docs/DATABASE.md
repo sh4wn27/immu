@@ -51,6 +51,60 @@ The implementation also reproduces the PDF's exact two-allele benchmark
 `[0.125, 0.500, 0.375]` and convolves single-locus distributions when loci are
 assumed independent. Tests compare against exhaustive genotype enumeration.
 
+## Retrieval: AFND Migrated Off the ASP Pages
+
+Checked December 19, 2026. The `hla6006a.asp` and `pop6001c.asp` URLs that
+`hla_sim.fetch_afnd` scrapes now return **HTTP 404**; so does `extaccess.asp`.
+AFND serves a documented JSON API instead
+([API documentation](https://www.allelefrequencies.net/api-documentation/)):
+
+```
+GET https://www.allelefrequencies.net/api/hla/allele-frequencies/search
+```
+
+`hla_sim.afnd_api` is the replacement retrieval path. `hla_sim.fetch_afnd` is
+kept because it parses the archived HTML that evidences the pilot, but it can
+no longer download.
+
+### Verified equivalence
+
+A live API fetch of population 3257, locus A reproduces the September 5
+HTML-era pilot table **byte for byte** — same 29 alleles, no value differing by
+more than 0, same sample size 1305, and `frequencies.tsv` hashing to the same
+`5aa42797c95f4b45c02c40f02f5dda787f5553fa0b1ac50dcb4856626de3d2bf`. The
+migration therefore does not move any published number. One archived API page
+is committed at `tests/data/afnd_api_3257_A/` so the comparison runs offline.
+
+### What the API does and does not give
+
+- **No population filter.** `populationId` is accepted and then *silently
+  ignored*: it returns the unfiltered result set. Narrow with `country`,
+  `geographicalRegion`, `ethnicity` or `populationStandard`, archive every
+  page, and select the population client-side. `afnd_api.collect_rows`
+  refuses to proceed on an incomplete page walk, because selecting from a
+  truncated union would silently drop alleles.
+- **Repeated final page.** Requesting a page past `totalPages` echoes the last
+  page rather than erroring, so identical records are deduplicated and
+  contradictory ones rejected.
+- **`size` caps at 200**; larger values return HTTP 400.
+- **`populationStandard`** accepts `goldOnly` / `goldAndSilver`, which is the
+  gold-standard filter the analysis plan needs.
+- Useful fields: `allele`, `geneFrequency`, `population`, `populationId`,
+  `populationStandard`, `sampleSize`, `sampleYear`, `ethnicity`,
+  `countryCode`, `typeStudy`, `dataset`.
+- The documentation states no rate limit, licence or citation requirement.
+
+### Retrieve a sample
+
+```bash
+PYTHONPATH=src .venv/bin/python -m hla_sim.afnd_api \
+    --population-id 3257 --locus A --country Netherlands \
+    --out-dir data/empirical/afnd_3257_A_<date>
+```
+
+As before, the result is a receipt and not an approved manifest: review the
+population record on AFND and write `manifest.json` before importing.
+
 ## Database Structure
 
 | Table | Purpose |

@@ -17,3 +17,4 @@ data/derived/
 data/*.sqlite3
 data/*.sqlite3-*
 data/synthetic/
+uv.lock
