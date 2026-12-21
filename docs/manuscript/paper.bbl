@@ -1,0 +1,92 @@
+\begin{thebibliography}{9}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Barker et~al.(2019)Barker, Boughan, Dahi, Devlin, Maloy, Naputo,
+  Mazis, Davis, Nhaissi, Wells, Reich-Slotky, Ponce, Giralt, Gyurkocza, Tamari,
+  Shah, Papadopoulos, Perales, Sauter, and Scaradavou]{barker2019cord}
+J.~N. Barker, K.~Boughan, P.~B. Dahi, S.~M. Devlin, M.~A. Maloy, K.~Naputo,
+  C.~M. Mazis, E.~Davis, M.~Nhaissi, D.~Wells, R.~Reich-Slotky, D.~M. Ponce,
+  S.~A. Giralt, B.~Gyurkocza, R.~Tamari, G.~L. Shah, E.~B. Papadopoulos, M.~A.
+  Perales, C.~S. Sauter, and A.~Scaradavou.
+\newblock Racial disparities in access to {HLA}-matched unrelated donor
+  transplants: a prospective 1312-patient analysis.
+\newblock \emph{Blood Advances}, 3\penalty0 (7):\penalty0 939--944, 2019.
+\newblock \doi{10.1182/bloodadvances.2018028662}.
+
+\bibitem[Cabric et~al.(2007)Cabric, Sanchez, Lundgren, Foss, Felldin, Källen,
+  Salmela, Tibell, Tufveson, Larsson, Korsgren, and Nilsson]{cabric2007islet}
+S.~Cabric, J.~Sanchez, T.~Lundgren, A.~Foss, M.~Felldin, R.~Källen,
+  K.~Salmela, A.~Tibell, G.~Tufveson, R.~Larsson, O.~Korsgren, and B.~Nilsson.
+\newblock Islet surface heparinization prevents the instant blood-mediated
+  inflammatory reaction in islet transplantation.
+\newblock \emph{Diabetes}, 56\penalty0 (8):\penalty0 2008--2015, 2007.
+\newblock \doi{10.2337/db07-0358}.
+
+\bibitem[Choo(2007)]{choo2007hla}
+S.~Y. Choo.
+\newblock The {HLA} system: genetics, immunology, clinical testing, and
+  clinical implications.
+\newblock \emph{Yonsei Medical Journal}, 48\penalty0 (1):\penalty0 11--23,
+  2007.
+\newblock \doi{10.3349/ymj.2007.48.1.11}.
+
+\bibitem[Gonz{\'a}lez-Galarza et~al.(2020)Gonz{\'a}lez-Galarza, McCabe, Santos,
+  Jones, Takeshita, Ortega-Rivera, Cid-Pav{\'o}n, Ramsbottom, Ghattaoraya,
+  Alfirevic, Middleton, and Jones]{gonzalez2020afnd}
+F.~F. Gonz{\'a}lez-Galarza, A.~McCabe, E.~J. Santos, J.~Jones, L.~Takeshita,
+  N.~D. Ortega-Rivera, G.~M.~D. Cid-Pav{\'o}n, K.~Ramsbottom, G.~Ghattaoraya,
+  A.~Alfirevic, D.~Middleton, and A.~R. Jones.
+\newblock Allele frequency net database (afnd) 2020 update: gold-standard data
+  classification, open access genotype data and new query tools.
+\newblock \emph{Nucleic Acids Research}, 48\penalty0 (D1):\penalty0 D783--D788,
+  2020.
+\newblock \doi{10.1093/nar/gkz1029}.
+
+\bibitem[Gragert et~al.(2014)Gragert, Eapen, Williams, Freeman, Spellman,
+  Baitty, Hartzman, Rizzo, Horowitz, Confer, and Maiers]{gragert2014hla}
+L.~Gragert, M.~Eapen, E.~Williams, J.~Freeman, S.~Spellman, R.~Baitty,
+  R.~Hartzman, J.~D. Rizzo, M.~Horowitz, D.~Confer, and M.~Maiers.
+\newblock Hla match likelihoods for hematopoietic stem-cell grafts in the
+  {U.S.} registry.
+\newblock \emph{New England Journal of Medicine}, 371\penalty0 (4):\penalty0
+  339--348, 2014.
+\newblock \doi{10.1056/NEJMsa1311707}.
+
+\bibitem[Gragert et~al.(2013)Gragert, Madbouly, Freeman, and
+  Maiers]{gragert2013six}
+Loren Gragert, Abeer Madbouly, John Freeman, and Martin Maiers.
+\newblock Six-locus high resolution {HLA} haplotype frequencies derived from
+  mixed-resolution {DNA} typing for the entire {US} donor registry.
+\newblock \emph{Human Immunology}, pages 1313--1320, 2013.
+\newblock \doi{10.1016/j.humimm.2013.06.025}.
+
+\bibitem[Lee et~al.(2007)Lee, Klein, Haagenson, Baxter-Lowe, Confer, Eapen,
+  Fernandez-Vina, Flomenberg, Horowitz, Hurley, Noreen, Oudshoorn, Petersdorf,
+  Setterholm, Spellman, Weisdorf, Williams, and Anasetti]{lee2007high}
+S.~J. Lee, J.~Klein, M.~Haagenson, L.~A. Baxter-Lowe, D.~L. Confer, M.~Eapen,
+  M.~Fernandez-Vina, N.~Flomenberg, M.~Horowitz, C.~K. Hurley, H.~Noreen,
+  M.~Oudshoorn, E.~Petersdorf, M.~Setterholm, S.~Spellman, D.~Weisdorf, T.~M.
+  Williams, and C.~Anasetti.
+\newblock High-resolution donor-recipient {HLA} matching contributes to the
+  success of unrelated donor marrow transplantation.
+\newblock \emph{Blood}, 110\penalty0 (13):\penalty0 4576--4583, 2007.
+\newblock \doi{10.1182/blood-2007-06-097386}.
+
+\bibitem[Teramura and Iwata(2010)]{teramura2010polymer}
+Y.~Teramura and H.~Iwata.
+\newblock Cell surface modification with polymers for biomedical studies.
+\newblock \emph{Soft Matter}, 6\penalty0 (6):\penalty0 1081--1091, 2010.
+\newblock \doi{10.1039/B913621E}.
+
+\bibitem[Tiercy(2016)]{tiercy2016hla}
+J.-M. Tiercy.
+\newblock How to select the best available related or unrelated donor of
+  hematopoietic stem cells?
+\newblock \emph{Haematologica}, 101\penalty0 (6):\penalty0 680--687, 2016.
+\newblock \doi{10.3324/haematol.2015.141119}.
+
+\end{thebibliography}

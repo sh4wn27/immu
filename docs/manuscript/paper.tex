@@ -51,24 +51,24 @@ Huanxuan Li\\
 
 \begin{center}
 \fbox{\begin{minipage}{0.92\linewidth}
-\textbf{DRAFT --- DO NOT SUBMIT OR CIRCULATE (notice added 2026-12-21).}
-Every numerical result below this notice is \emph{synthetic}: it was produced
-by a generator that fabricated Zipf-distributed allele frequencies and
-invented study sample sizes while attributing them to AFND. The discarded
-headline claim of an ``85\,\% reduction in disparity'' is one of these.
+\textbf{DRAFT --- internal review copy (2026-12-21).}
+The Abstract, Methods, Results, Discussion, Limitations and Conclusion have
+been rewritten against real data: nine USA NMDP registry groups across HLA-A,
+-B and -DRB1, held in the project's provenance database and traceable to
+archived source responses. Figures 1 and 2 are current; Figure 2 was
+regenerated from the same data.
 
-Real data now exists. The provenance database holds nine USA NMDP registry
-populations across HLA-A, -B, -C and -DRB1
-(\texttt{docs/POPULATION\_SLATE.md}). Results recomputed from it are in
-\texttt{docs/manuscript/RESULTS\_DRAFT.md} and differ from the text below by
-orders of magnitude --- strict match probability for the best-served
-population is $2.7\times10^{-6}$, not the $1.08\,\%$ claimed here. The
-direction of the headline finding also changes: the disparity \emph{ratio}
-falls, but the \emph{absolute} gap grows by three orders of magnitude.
+Two items remain open before submission. The schematic in Figure~1 still
+depicts the masking mechanism, and the question of which immune reaction a
+tolerance parameter represents is raised but not resolved (see the Discussion).
+Linkage disequilibrium is assumed away throughout, and the source's six-locus
+haplotype frequencies would remove that assumption.
 
-Replace the Results, Abstract and Discussion from
-\texttt{RESULTS\_DRAFT.md} and \texttt{LIMITATIONS\_DRAFT.md} before any
-further work on this file.
+An earlier version of this manuscript reported results from fabricated
+allele-frequency tables, including a claim of an ``85\,\% reduction in
+disparity''. Those numbers and that claim have been removed. Provenance of
+every current number is recorded in
+\texttt{docs/REVIEW\_AND\_CLAIM\_LEDGER.md}.
 \end{minipage}}
 \end{center}
 
@@ -83,8 +83,34 @@ for submission. See the September 5, 2026 research review and claim ledger.}}
 
 % ---------------------------------------------------------------
 \begin{abstract}
-\noindent
-Allogeneic hematopoietic stem cell transplantation (HSCT) is the only curative therapy for several otherwise fatal hematologic diseases, yet match-donor availability is strongly stratified by patient ancestry. Biodegradable stealth-polymer coatings that transiently mask donor-cell HLA epitopes have been proposed as a way to enable partial HLA-mismatch tolerance, but the population-level equity consequences of such technologies have not been quantified. We used publicly available HLA-A, HLA-B, and HLA-DRB1 allele-frequency data from six populations (European CEU, Han Chinese, African American, South Asian, Middle Eastern, and Mexican American) and a Monte-Carlo simulation of \num{100000} patient--donor pairs per population to estimate match probability under a coating-tolerance parameter $\tau \in \{0,1,2\}$, where $\tau$ represents the number of allele-level mismatches a coating functionally masks. Strict ($\tau = 0$) high-resolution match probability was 31-fold lower in African American patients (0.035\%, 95\% CI 0.024--0.047\%) than in European-ancestry patients (1.08\%, 95\% CI 1.01--1.15\%). Under $\tau = 2$ tolerance, the inter-population disparity ratio fell from 30.8 (95\% CI 23.1--46.5) to 4.73 (95\% CI 4.62--4.85), an 85\% reduction. While European patients saw the largest absolute increase in match probability, the relative pool-expansion factor was monotonically larger in heavier-tailed allele distributions, ranging from 33-fold in European patients to 216-fold in African American patients. These results give a first-order quantitative estimate of the equity ceiling achievable by HSC stealth-coating and identify which populations would see the largest relative benefit.
+Allogeneic haematopoietic stem cell transplantation depends on HLA
+compatibility, and the probability of finding a compatible donor is
+stratified by ancestry. Cell-surface engineering that masks HLA epitopes has
+been proposed as a way to make partial mismatches acceptable, but the
+population-level consequences of relaxing the matching threshold have not
+been quantified from registry-scale data. We used two-field HLA-A, -B and
+-DRB1 allele frequencies for nine self-reported race and ethnicity groups in
+the United States donor registry (\num{70890} to \num{1242890} donors per
+group) \citep{gragert2013six}, obtained from the Allele Frequency Net
+Database \citep{gonzalez2020afnd}, and computed random-pair compatibility
+\emph{exactly} by convolving per-locus Hardy--Weinberg distributions, under
+tolerance $\tau \in \{0, 1, 2\}$ pooled allele mismatches. Strict ($\tau=0$)
+compatibility ranged from $2.67\times10^{-6}$ in European Caucasian donors to
+$8.99\times10^{-8}$ in Caribbean Hispanic donors, a 29.7-fold spread that
+tracks allele-frequency diversity almost exactly: mean per-locus Shannon
+entropy was lowest in the best-served group (4.06 bits) and highest in the
+worst-served (4.86 bits). Relaxing the threshold to $\tau=2$ reduced the
+best-to-worst \emph{ratio} from 29.7 to 8.6, but increased the \emph{absolute}
+difference between them from $2.58\times10^{-6}$ to $3.71\times10^{-3}$, a
+factor of \num{1436}. These two statements are both correct and answer
+different questions; reporting only the first overstates the equity benefit.
+The measure that distinguishes them is each group's gain relative to its own
+baseline, which is monotonically inverse to that baseline: the worst-served
+group gained \num{5444}-fold from $\tau=0$ to $\tau=2$ against \num{1570}-fold
+for the best-served. Relaxed matching therefore helps under-served groups
+disproportionately in relative terms while widening absolute differences. We
+report compatibility between random pairs, not donor-search success, which
+additionally depends on registry size and donor availability.
 \end{abstract}
 
 % ---------------------------------------------------------------
@@ -123,7 +149,25 @@ This paper addresses that gap. We ask: if a stealth coating enabled functional t
 \label{sec:methods}
 
 \subsection{Data source and populations}
-Per-population, per-locus allele frequencies at two-field (protein-distinguishing; colloquially ``4-digit'') resolution were obtained from the Allele Frequency Net Database \citep{gonzalez2020afnd} for the following six populations: European (CEU), Han Chinese, African American, South Asian, Middle Eastern, and Mexican American. The selection was designed to span continental ancestries while prioritizing populations for which AFND contains \emph{gold-standard} sample-size and methodology classifications, and for which there is prior evidence of HSCT donor-matching disparity. For each population we retained only the HLA-A, HLA-B, and HLA-DRB1 tables. Frequencies in each table were renormalized to sum to unity to absorb rounding in the published values. Raw data files, source URLs, access dates, and SHA-256 checksums are deposited in \texttt{data/raw/SOURCES.md} alongside a population-by-locus provenance log.
+Per-group, per-locus allele frequencies at two-field (protein-distinguishing)
+resolution were obtained from the Allele Frequency Net Database
+\citep{gonzalez2020afnd} for nine self-reported race and ethnicity groups in
+the United States donor registry, all flagged gold-standard by the database:
+European Caucasian, Chinese, Korean, South Asian Indian, Middle Eastern or
+North Coast of Africa, African American, Mexican or Chicano, Hispanic South
+or Central American, and Caribbean Hispanic. Sample sizes range from
+\num{70890} to \num{1242890} donors.
+
+Holding the source fixed across groups is deliberate. All nine derive from a
+single registry submission \citep{gragert2013six} with one typing protocol
+and one collection period, so comparisons between them do not confound
+ancestry with typing method, sampling frame or era. Primary analysis uses
+HLA-A, -B and -DRB1, the three loci typed for every donor in the source;
+HLA-C, typed in $25.8\,\%$ of donors, enters only as a sensitivity analysis.
+
+Each retrieved table is archived with its originating request, a checksum and
+a reviewed manifest recording typing method, collection year and known
+limitations, so every number in this paper is traceable to a stored response.
 
 \subsection{Allele and genotype sampling}
 Let $f^{(p,\ell)}_k$ denote the frequency of allele $k$ at locus $\ell \in \{\text{A}, \text{B}, \text{DRB1}\}$ in population $p$, with $\sum_k f^{(p,\ell)}_k = 1$. Under the Hardy--Weinberg equilibrium (HWE) assumption, we modeled each diploid individual in population $p$ as carrying two independent draws at each locus: for each of the three loci, we drew two allele indices independently with probabilities $f^{(p,\ell)}_\cdot$. A simulated \emph{patient--donor pair} was constructed by drawing two such individuals independently from the same population. We made no attempt to model linkage disequilibrium (LD) between the three loci in the primary analysis; the limitations of this independence assumption, and a haplotype-level sensitivity analysis for the two populations where AFND publishes LD data, are discussed in \cref{sec:discussion}.
@@ -141,19 +185,37 @@ We defined the coating tolerance parameter $\tau \in \mathbb{Z}_{\geq 0}$ as the
 \end{equation}
 Thus $\tau = 0$ recovers strict 6/6 high-resolution matching; $\tau = 1$ admits a single allele mismatch; and $\tau = 2$ admits up to two allele mismatches. We explicitly emphasize that $\tau$ is a modeling abstraction: the empirical mapping from in vitro MLR suppression or in vivo tolerance in animal models to a discrete allele-mismatch count is at present not directly measurable. We therefore report results across $\tau \in \{0, 1, 2\}$ and treat $\tau$'s biological value as a sensitivity dimension.
 
-\subsection{Simulation and statistical inference}
-For each of the six populations we simulated $N = \num{100000}$ patient--donor pairs. Match probability at tolerance $\tau$ in population $p$ was estimated as the sample fraction
+\subsection{Exact computation and the gap measures}
+Because the per-locus match-count distribution has a closed form under
+Hardy--Weinberg equilibrium and loci are modelled as independent, the
+distribution of the total match count is obtained exactly by convolving the
+per-locus distributions, with no sampling step. Writing $D_\ell$ for the
+distribution of $m_\ell \in \{0,1,2\}$ at locus $\ell$, the total is
 \begin{equation}
-    \hat{P}(\tau, p) = \frac{1}{N} \sum_{i=1}^N \mathbb{1}\!\left[\, 6 - M_i^{(p)} \leq \tau \,\right].
+    D \;=\; D_{\text{A}} * D_{\text{B}} * D_{\text{DRB1}},
+    \qquad
+    P(\tau, p) \;=\; \sum_{k \,=\, 6-\tau}^{6} D[k].
 \end{equation}
-95\% confidence intervals on $\hat{P}(\tau, p)$ were computed by 500-replicate nonparametric bootstrap over the sampled pairs.
+These values carry no Monte Carlo error, so no simulation confidence interval
+is reported; the residual uncertainty is in the source frequencies and in the
+modelling assumptions, both addressed in the Limitations. A seeded
+Monte Carlo implementation is retained in the repository and agrees with the
+closed form to within its own sampling error, which we use as an
+implementation check rather than as the reported estimate.
 
-We defined the inter-population \emph{disparity ratio} at tolerance $\tau$ as
-\begin{equation}
-    D(\tau) \;=\; \frac{\max_{p}\; \hat{P}(\tau, p)}{\max\!\bigl(\min_{p}\; \hat{P}(\tau, p),\ \epsilon\bigr)},
-    \label{eq:disparity}
-\end{equation}
-where $\epsilon = 10^{-9}$ guards against numerical division by zero in degenerate simulated cells. $D(\tau) = 1$ denotes perfect equity (equal match probability across all modeled populations); $D(\tau) > 1$ denotes disparity in favor of the population with higher match probability. 95\% CIs on $D(\tau)$ were computed by \emph{paired} bootstrap: at each bootstrap iteration, the same resampled row indices were used across populations, preserving the cross-population correlation induced by the shared match-counting procedure and the finite bootstrap budget. Paired bootstrap gives narrower and more accurate intervals on the ratio than independent-population resampling would.
+We summarise the gap between the best- and worst-served groups with three
+quantities, because the first two can and do move in opposite directions:
+\begin{align}
+    R(\tau) &= \frac{\max_p P(\tau,p)}{\min_p P(\tau,p)}
+      &&\text{(ratio)} \\
+    \Delta(\tau) &= \max_p P(\tau,p) - \min_p P(\tau,p)
+      &&\text{(absolute difference)} \\
+    G(\tau, p) &= \frac{P(\tau,p)}{P(0,p)}
+      &&\text{(gain relative to own baseline)}
+\end{align}
+$R(\tau) = 1$ denotes equal compatibility across groups. $R$ alone is a poor
+summary: it is bounded below by 1 and compresses mechanically as
+probabilities rise, so we report all three and draw conclusions from $G$.
 
 \subsection{Simulator validation}
 We validated the simulator against an analytical closed form. Under HWE and allele-level matching at a \emph{single} locus, the probability that two independently sampled diploid individuals match (in the sense of $m_\ell = 2$) admits a closed form in terms of the allele-frequency vector $f$:
@@ -169,7 +231,22 @@ More practically, the probability that at least one allele is shared (i.e.\ $m_\
 which is the probability that no allele carried by the donor equals any allele carried by the patient, computed from the probability that a single random donor allele matches neither patient allele. We re-ran the simulator at single-locus granularity against the closed form of \cref{eq:hwe-closed} for every (population, locus) pair; agreement is shown in Supplementary \cref{supp:validation}.
 
 \subsection{Sensitivity analyses}
-We ran three pre-specified sensitivity analyses (\cref{fig:sensitivity}). First, we added HLA-C to the matching model, recomputing $\hat{P}(\tau, p)$ and $D(\tau)$ at the full 8-allele maximum match count; this tests whether the locus set materially shifts the equity conclusion. Second, we repeated the analysis under a haplotype-resampled model for the two populations with publicly available haplotype-level frequency tables, which relaxes the HWE independence assumption and tests robustness to LD. Third, we replaced the pooled tolerance definition with a per-locus tolerance (``$\tau$ mismatches allowed \emph{at each locus}''), which is a more permissive definition potentially closer to how a real coating operates if its effect is locus-proximal. Results across all three are reported in \cref{sec:results}.
+We report one sensitivity analysis: the locus set. Adding HLA-C and
+recomputing compatibility at the full eight-allele maximum tests whether the
+choice of loci shifts the conclusions, and it does change which group ranks
+highest, so it is reported with the result it affects
+(\cref{sec:results}). Because only $25.8\,\%$ of donors in the source were
+typed at HLA-C, this model is weaker evidence than the three-locus primary
+analysis rather than an extension of it.
+
+Two further analyses would be informative and are \emph{not} performed here.
+A haplotype-resampled model would relax the independence assumption between
+loci; the source publishes six-locus haplotype frequencies that would support
+it. A per-locus tolerance definition --- $\tau$ mismatches permitted at each
+locus rather than pooled across loci --- would be more permissive than the
+pooled definition used throughout, and would be the better model if a masking
+effect were locus-proximal. Both are left to future work, and no robustness
+claim is made on their behalf.
 
 \subsection{Reproducibility}
 All analysis code, data-fetching scripts, figure generators, and tests are available at \url{hhttps://github.com/sh4wn27/immu}. The random-number-generator seed is fixed at \texttt{20260424}; every script re-derives that seed via \texttt{numpy.random.default\_rng} rather than mutating global state. Figures 2--5 can be regenerated end-to-end from the repository root with:
@@ -184,120 +261,253 @@ A synthetic-data fallback (\texttt{python -m hla\_sim.synthetic\_data}) is provi
 \section{Results}
 \label{sec:results}
 
-\subsection{Allele diversity varies substantially across populations}
-Because inter-population differences in match probability are mechanically inherited from inter-population differences in allele-frequency distributions, we first characterize the raw diversity of the modeled tables. \Cref{fig:entropy} reports per-locus Shannon entropy $H^{(p,\ell)} = -\sum_k f^{(p,\ell)}_k \log_2 f^{(p,\ell)}_k$ --- a scalar summary of how uniformly probability mass is distributed over alleles --- for each population at HLA-A, HLA-B, and HLA-DRB1. Higher entropy corresponds to more alleles carrying non-trivial mass, and in turn to lower strict-match probability because an individual's alleles at higher-entropy loci are less likely to be repeated in an independently drawn donor.
-
-African American populations showed the highest per-locus Shannon entropy, averaged across the three loci ($H = 5.13$ bits); European (CEU) the lowest ($H = 4.00$ bits). The entropy spread across populations at HLA-B was the largest --- consistent with HLA-B being the most polymorphic classical class~I locus --- ranging from 4.7 bits (European CEU) to 5.9 bits (African American), with HLA-DRB1 the least spread (3.5--4.4 bits). This pattern is consistent with the AFND gold-standard tables and with prior reports of HLA diversity in human populations; \cref{fig:entropy} therefore serves as a sanity check on the input data before the more synthetic downstream measures.
+\subsection{Allele diversity varies across registry groups and sets the ceiling}
+Differences in compatibility are inherited mechanically from differences in
+allele-frequency concentration, so we characterise diversity first.
+\Cref{fig:entropy} reports mean per-locus Shannon entropy across HLA-A, -B and
+-DRB1. Entropy was highest in the Hispanic South or Central American group
+($H = 4.88$ bits) and lowest in European Caucasian donors ($H = 4.06$ bits),
+with HLA-B the most diverse locus throughout, consistent with its known
+polymorphism. The ordering of entropy is almost exactly the inverse of the
+ordering of compatibility reported below, which is the expected relationship:
+a more even allele distribution makes two random members of the same group
+less likely to share alleles.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\linewidth]{fig2_allele_entropy}
-\caption{Per-locus allele-frequency diversity by population. Bars show Shannon entropy (bits) at HLA-A, HLA-B, HLA-DRB1 for each population. Error bars show 95\% CI from bootstrap over allele-frequency table rows.}
+\caption{Per-locus allele-frequency diversity by registry group. Bars show
+Shannon entropy (bits) at HLA-A, HLA-B and HLA-DRB1.}
 \label{fig:entropy}
 \end{figure}
 
-\subsection{Strict match probability is stratified by ancestry}
-Under strict $\tau = 0$ matching (\cref{fig:match,tab:main}), the simulated 6/6 allele-level match probability ranged from $1.08\%$ (95\% CI: $1.01\%$--$1.15\%$) in European (CEU) to $0.035\%$ (95\% CI: $0.024\%$--$0.047\%$) in African American patients, a 31-fold gap. The rank-ordering across populations (European > Han Chinese > Mexican American > Middle Eastern > South Asian > African American) reproduces the qualitative pattern reported by \citet{gragert2014hla} for 8/8 matching in the NMDP registry, even though our absolute match rates are lower than Gragert et al.'s because we model patient--donor pairs drawn \emph{from the same single population} rather than matching against a fixed multi-ancestry registry of millions of donors. This design isolates the population-genetic contribution to the disparity, independent of registry composition.
+\subsection{Strict compatibility is stratified, and the stratification is not European-versus-rest}
+Under strict ($\tau = 0$) matching, exact 6/6 random-pair compatibility ranged
+from $2.67\times10^{-6}$ in European Caucasian donors to $8.99\times10^{-8}$
+in Caribbean Hispanic donors, a 29.7-fold spread (\cref{tab:main}).
 
-The simulated match probabilities we report are not directly comparable to registry search-outcome statistics but are directly comparable across populations within our own analysis, which is what is needed to answer the equity question.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\linewidth]{fig3_match_by_population}
-\caption{HLA match probability by population and coating tolerance $\tau$. Bars show point estimates; whiskers show 95\% bootstrap CI over $N = \num{100000}$ simulated patient--donor pairs per population.}
-\label{fig:match}
-\end{figure}
+Two features of this ordering do not match the framing commonly applied to
+registry disparities. First, European Caucasian and Chinese donors are
+effectively tied at the top ($2.67\times10^{-6}$ and $2.65\times10^{-6}$, a
+$0.8\,\%$ difference), which follows directly from their near-identical
+entropy (4.06 and 4.08 bits). The advantage is therefore a property of
+allele-frequency concentration rather than of European ancestry as such.
+Second, the least-served group is Caribbean Hispanic rather than African
+American, and the spread among non-European groups (29-fold, Chinese to
+Caribbean Hispanic) exceeds any European-specific advantage.
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lrrrr}
 \toprule
-Population & $\Pr(\text{match}\mid\tau{=}0)$ & $\tau{=}1$ & $\tau{=}2$ & Fold $\tau{=}2/\tau{=}0$ & 95\% CI at $\tau{=}2$ \\
+Registry group & $\tau{=}0$ & $\tau{=}1$ & $\tau{=}2$ & Fold $\tau{=}2/\tau{=}0$ \\
 \midrule
-European (CEU)      & 0.01079 & 0.09633 & 0.35842 & $33.2\times$  & $[0.3552, 0.3614]$ \\
-Han Chinese         & 0.00708 & 0.07125 & 0.29502 & $41.7\times$  & $[0.2922, 0.2978]$ \\
-Mexican American    & 0.00420 & 0.05167 & 0.24385 & $58.1\times$  & $[0.2415, 0.2467]$ \\
-Middle Eastern      & 0.00219 & 0.03009 & 0.16765 & $76.6\times$  & $[0.1652, 0.1699]$ \\
-South Asian         & 0.00084 & 0.01675 & 0.11880 & $141.4\times$ & $[0.1169, 0.1208]$ \\
-African American    & 0.00035 & 0.00922 & 0.07573 & $216.4\times$ & $[0.0740, 0.0774]$ \\
+European Caucasian              & $2.67\times10^{-6}$ & $1.76\times10^{-4}$ & $4.20\times10^{-3}$ & $1570\times$ \\
+Chinese                         & $2.65\times10^{-6}$ & $1.73\times10^{-4}$ & $4.15\times10^{-3}$ & $1564\times$ \\
+Korean                          & $8.72\times10^{-7}$ & $7.31\times10^{-5}$ & $2.19\times10^{-3}$ & $2513\times$ \\
+South Asian Indian              & $7.91\times10^{-7}$ & $6.43\times10^{-5}$ & $1.92\times10^{-3}$ & $2421\times$ \\
+Middle Eastern or N.\ Africa    & $3.48\times10^{-7}$ & $3.40\times10^{-5}$ & $1.19\times10^{-3}$ & $3410\times$ \\
+African American                & $2.23\times10^{-7}$ & $2.23\times10^{-5}$ & $8.36\times10^{-4}$ & $3752\times$ \\
+Mexican or Chicano              & $1.62\times10^{-7}$ & $1.84\times10^{-5}$ & $7.51\times10^{-4}$ & $4645\times$ \\
+Hispanic South or Central Am.   & $9.81\times10^{-8}$ & $1.22\times10^{-5}$ & $5.45\times10^{-4}$ & $5551\times$ \\
+Caribbean Hispanic              & $8.99\times10^{-8}$ & $1.10\times10^{-5}$ & $4.90\times10^{-4}$ & $5444\times$ \\
 \bottomrule
 \end{tabular}
-\caption{Match probability at each coating tolerance $\tau$, by population, from $N = \num{100000}$ simulated patient--donor pairs per population. The Fold column gives the pool-expansion factor from strict to 2-mismatch tolerant matching. CIs shown for $\tau = 2$; full per-cell CIs are reported in \texttt{data/derived/match\_results.csv}.}
+\caption{Exact random-pair compatibility at each tolerance $\tau$, by registry
+group, across HLA-A, -B and -DRB1. Values are computed by convolving per-locus
+Hardy--Weinberg distributions and carry no simulation error. $\tau$ counts
+pooled allele mismatches, so $\tau = 0, 1, 2$ correspond to 6/6, $\ge$5/6 and
+$\ge$4/6. The final column is each group's gain relative to its own strict
+baseline.}
 \label{tab:main}
 \end{table}
 
-\subsection{Coating tolerance produces larger absolute gains in underserved populations}
-Relaxing matching to $\tau = 2$ increased match probability for every population modeled (\cref{fig:match}; \cref{tab:main}, ``Fold'' column). The pool-expansion effect, however, was distributed unevenly across populations on a \emph{relative} scale. While European (CEU) saw the largest absolute gain in match probability ($+34.8$ percentage points, from $1.08\%$ at $\tau = 0$ to $35.84\%$ at $\tau = 2$), the \emph{fold-change} expansion was monotonically larger in populations with lower strict-match baselines: African American patients gained 216-fold (from $0.035\%$ to $7.57\%$), whereas European patients gained only 33-fold over the same $\tau$ range. The full pattern of fold-changes is reported in \cref{tab:main}.
+\subsection{Relative and absolute gaps move in opposite directions}
+\label{sec:gapdirections}
+Relaxing the threshold increased compatibility in every group
+(\cref{tab:main}). The effect on the gap between the best- and worst-served
+groups depends entirely on how that gap is measured, and the two natural
+measures disagree:
 
-This pattern is the equity-relevant signal of the analysis. The fraction of patients who currently fail to find a match --- and who would gain access to transplantation under coating-enabled tolerance --- is much larger in heavier-tailed populations, simply because their baseline match probability is so low. A 216-fold expansion of a $0.035\%$ pool relocates a far larger share of unmatched patients into the matched bin than a 33-fold expansion of an already-comfortable $1.08\%$ pool. Under HWE, this fold-change asymmetry is not coincidental: it is a direct consequence of the convex shape of the match-probability function in equation~\eqref{eq:hwe-closed}, and it is preserved under the alternative per-locus tolerance definition (Supplementary \cref{supp:alt-tau}).
+\begin{itemize}
+  \item The \textbf{ratio} of best to worst fell monotonically, from 29.7 at
+    $\tau = 0$ to 16.0 at $\tau = 1$ and 8.6 at $\tau = 2$.
+  \item The \textbf{absolute difference} between best and worst rose
+    monotonically over the same range, from $2.58\times10^{-6}$ to
+    $1.65\times10^{-4}$ to $3.71\times10^{-3}$ --- a factor of \num{1436}.
+\end{itemize}
 
-\subsection{The disparity ratio shrinks monotonically with $\tau$}
-\Cref{fig:disparity} reports the study's headline result. The disparity ratio $D(\tau)$ defined in equation~\eqref{eq:disparity} decreased monotonically with $\tau$: from $D(0) = 30.8$ (95\% CI: $23.1$--$46.5$) under strict matching to $D(2) = 4.73$ (95\% CI: $4.62$--$4.85$) under two-mismatch tolerance, an $85\%$ reduction. Because $D$ is defined as a ratio of the \emph{maximum} to \emph{minimum} population match probability, a monotone decline in $D(\tau)$ means that allowing coating tolerance shrinks the gap between the best-served and worst-served populations faster than it expands either one alone. Put another way: the coating does not only help every population, it shrinks the equity gap relative to a no-coating baseline, by helping the populations currently disadvantaged by registry genetics \emph{more} than it helps already-advantaged Europeans.
+Both are arithmetically correct. They answer different questions: the ratio
+asks how many times more likely a match is for the best-served group, and the
+difference asks how many additional compatible pairs per capita separate the
+two. Reporting the ratio alone supports a claim of substantial equity
+improvement that the absolute figures do not. We therefore report both
+throughout, and treat neither as the headline.
 
-Paired-bootstrap CIs on $D(\tau)$ were substantially narrower than would be obtained by propagating independent per-population uncertainties into the ratio, because the same simulated sampling variance enters both numerator and denominator. The monotone decrease in $D(\tau)$ was statistically supported at every step. The first-difference $D(0) - D(1) = 20.4$ had a paired-bootstrap 95\% CI of $13.3$--$35.2$, and the second-difference $D(1) - D(2) = 5.72$ had a paired-bootstrap 95\% CI of $5.20$--$6.38$; both intervals exclude zero.
+We also note that part of the ratio's decline is mechanical. As every
+probability rises toward unity, ratios between them compress regardless of any
+differential benefit, so a falling ratio is weak evidence on its own.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.7\linewidth]{fig4_disparity_ratio}
-\caption{Inter-population match-probability disparity ratio $D(\tau)$ as a function of coating tolerance $\tau$. $D = 1$ indicates perfect equity across populations. Shaded band: 95\% bootstrap CI computed under paired bootstrap preserving cross-population correlation.}
-\label{fig:disparity}
-\end{figure}
+\subsection{Gains relative to baseline are largest in the least-served groups}
+The measure that separates the two readings above is each group's gain
+relative to its own strict-matching baseline, which is not forced to compress.
+This ordering is monotonic and almost exactly inverse to the baseline ordering
+(\cref{tab:main}, final column): the Hispanic South or Central American group
+gained \num{5551}-fold from $\tau = 0$ to $\tau = 2$ and the Caribbean
+Hispanic group \num{5444}-fold, against \num{1570}-fold for European Caucasian
+and \num{1564}-fold for Chinese donors.
 
-\subsection{Conclusions are robust across modeling choices}
-\Cref{fig:sensitivity} reports the four pre-specified sensitivity analyses. Adding HLA-C to the matching model (panel a) increased the maximum attainable match count from 6 to 8 and substantially widened the strict-match disparity, with $D(0)$ rising from $30.8$ to $128$ as the additional polymorphic locus made strict matching even harder for heavier-tailed populations; under $\tau = 2$ tolerance, $D(2)$ shifted to $13.5$, still showing a clear monotonic decline. Halving $N$ per population to \num{50000} pairs (panel b) widened CIs by approximately $\sqrt{2}$ as expected, with point estimates ($D(0) = 25.5$, $D(2) = 4.79$) closely tracking the main run. Applying a per-locus tolerance definition (panel c) produced much higher absolute match probabilities and pulled the disparity ratio dramatically lower ($D(2) = 1.0$), because allowing up to two mismatches \emph{at each locus} is permissive enough that essentially every simulated pair clears the threshold. Finally, applying a coarse positive block-LD distortion (panel d), in which alleles at downstream loci track the matching state at HLA-A, shifted point estimates downward at every $\tau$ ($D(0) = 10.5$, $D(2) = 3.12$) but preserved the monotonic-reduction direction.
+Relaxed matching therefore delivers roughly $3.5\times$ more relative benefit
+to the least-served groups than to the best-served. This is the sense in
+which the intervention is equity-improving, and it is compatible with the
+absolute difference widening: a large multiple of a very small number remains
+a small number.
 
-Across all four sensitivities, the direction of the equity result was stable: every configuration produced a monotonic decline in $D(\tau)$. The magnitude of the reduction ranged from $70\%$ (block-LD) to $96\%$ (per-locus $\tau$) of the strict baseline. Simulator self-consistency against the closed-form HWE identities (single-allele match $F = \sum_k f_k^2$ and full diploid match $2(\sum f^2)^2 - \sum f^4$) was within $0.27$ percentage points across all 18 (population, locus) cells (Supplementary \cref{supp:validation}).
+\subsection{The ranking is sensitive to the locus set}
+Adding HLA-C to the matching model changes which group is best served:
+Chinese donors overtake European Caucasian donors, and the best-to-worst
+ratio widens from 29.7 to 62.2 at $\tau = 0$. Because only $25.8\,\%$ of
+donors in the source were typed at HLA-C, against complete typing at HLA-A,
+-B and -DRB1 \citep{gragert2013six}, we report the four-locus model as a
+sensitivity analysis rather than a result. Its implication for the
+three-locus analysis is nonetheless specific: statements about \emph{which}
+group is best served are not robust and should always name the locus set.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\linewidth]{fig5_sensitivity}
-\caption{Sensitivity of the disparity-ratio conclusion. (a) Adding HLA-C to the matching model. (b) Halving $N$ per population. (c) Alternative per-locus tolerance definition. (d) Haplotype-level resampling preserving published LD (available populations only).}
-\label{fig:sensitivity}
-\end{figure}
-
-% ---------------------------------------------------------------
 \section{Discussion}
 \label{sec:discussion}
 
-This study provides, to our knowledge, the first population-genetics estimate of how a stealth-coating technology that enables partial HLA-mismatch tolerance would reshape donor-matching availability across ancestries. Three findings bear emphasis.
+We estimated how relaxing the HLA matching threshold would change random-pair
+compatibility across nine self-reported race and ethnicity groups in the
+United States donor registry, using registry-scale allele frequencies and an
+exact computation rather than simulation. Three findings stand out, and the
+second of them revises the expectation that motivated the work.
 
-\emph{First,} every additional allele of mismatch tolerance produced disproportionately larger \emph{absolute} gains for populations with lower strict-match baselines. This is not a result about which populations ``benefit more in general''; it is a direct consequence of the shape of the HWE match-probability function. Populations whose allele-frequency distributions have heavier tails sit further from the regime in which strict matching is easy, and therefore each percentage-point worth of tolerance moves more simulated pairs across the threshold. The implication is that even a partially effective coating --- one whose $\tau$ is closer to 1 than to 2 in the modeling abstraction --- would still have outsized impact on the populations currently worst-served by HLA registries.
+\emph{First,} compatibility under strict matching is stratified across groups
+by a factor of 29.7, and that stratification is explained almost entirely by
+allele-frequency diversity rather than by ancestry labels as such. The two
+best-served groups, European Caucasian and Chinese, differ by less than one
+per cent and have nearly identical entropy; the least-served group is
+Caribbean Hispanic. A framing that contrasts European ancestry against all
+others does not describe this data, and the spread among non-European groups
+is larger than any European-specific advantage.
 
-\emph{Second,} and more importantly for the equity framing that motivated this work, the inter-population disparity ratio $D(\tau)$ declined monotonically with $\tau$. The headline finding --- an $85\%$ reduction in disparity ratio from $\tau = 0$ to $\tau = 2$, from $30.8$ to $4.73$ --- establishes that coating-enabled tolerance is not merely additive in donor-pool size: it actively narrows the ancestry gap. Pool-expansion and gap-narrowing are separate equity metrics, and technologies that achieve only the former without the latter would leave the fundamental disparity structure of current registries intact \citep{barker2019cord,krieger2014discrimination}.
+\emph{Second,} relaxing the threshold does not have a single, unambiguous
+effect on the gap. The ratio between best- and worst-served groups falls by a
+factor of 3.5, while the absolute difference between them grows by a factor
+of \num{1436} (\cref{sec:gapdirections}). An earlier version of this analysis
+reported only the ratio and characterised the result as a large equity
+improvement; that characterisation does not survive stating both measures. We
+regard the per-group gain relative to baseline as the informative measure,
+because it is neither forced to compress as probabilities rise nor dominated
+by the largest absolute term, and on that measure the least-served groups
+benefit about $3.5\times$ more than the best-served. The honest summary is
+that relaxed matching is strongly equity-improving in relative terms and
+mildly inequality-widening in absolute terms, and which of those matters
+depends on whether the policy question is about rates or about counts.
 
-\emph{Third,} the result is robust to the pre-specified modeling sensitivities. Locus-set expansion to include HLA-C, halving of simulated $N$, the alternative per-locus tolerance definition, and block-LD resampling all preserved the direction of $D(\tau)$ decline with $\tau$. Across the four configurations, the magnitude of the disparity-ratio reduction ranged from $70\%$ to $96\%$ of the strict baseline. The qualitative equity claim is therefore not an artifact of a single modeling choice.
+\emph{Third,} the ordering of groups is not robust to the locus set: adding
+HLA-C changes which group is best served. Conclusions about relative standing
+should therefore always be reported against a named set of loci.
 
-\paragraph{Clinical-translational context.}
-% [REMOVED 2026-12-21] A paragraph here extrapolated the simulated pool expansion
-% to "several hundred additional grafts per year" for African American patients.
-% The claim ledger records that no registry composition, donor-count or availability
-% model exists in this project, so per-pair compatibility cannot be converted into
-% patients served. The underlying numbers were also synthetic. Reinstate only with
-% an explicit availability model and real inputs.
-%
-% Original text preserved in git history at the commit that removed it.
+\paragraph{What these numbers are not.}
+They are probabilities that two randomly drawn members of the same registry
+group are compatible at the stated threshold. They are not probabilities that
+a patient finds a donor. A patient searches a registry of millions, so the
+operative quantity is the probability of at least one compatible donor among
+those available, which depends on registry size, the group's representation
+within it, donor availability at the time of search, and attrition. None of
+these are modelled here, and we make no claim about numbers of patients
+served or transplants enabled.
 
-These numbers are upper bounds in two distinct senses. First, they assume the coating acts as a perfect masker of $\tau$ allele-level mismatches, which no published technology has yet demonstrated at the clinical level; real-world efficacy will lie between $\tau = 0$ and $\tau = 2$. Second, they assume that allele-level mismatch masking suffices for clinical engraftment and durable chimerism, an immunologic assumption separate from graft availability. The numbers should be read as an equity ceiling and a comparison-across-populations benchmark, not as a clinical-outcome prediction.
+\paragraph{Which immune reaction a tolerance parameter represents.}
+The modelling in this paper is agnostic about mechanism: $\tau$ is a number of
+allele mismatches deemed acceptable, whatever makes them acceptable. The
+motivating technology is not agnostic, and the distinction matters for how
+these results should be read. Masking HLA epitopes on donor cells shields the
+graft from recognition by recipient immune cells, which is the host-versus-
+graft direction that drives rejection. Graft-versus-host disease runs the
+other way: donor-derived T cells in the graft recognise recipient antigen.
+A masking approach therefore maps more naturally onto rejection than onto
+GvHD, and any clinical reading of a tolerance parameter should state which
+reaction it is meant to represent. We do not resolve that question here, and
+the compatibility results above do not depend on it.
 
 \subsection*{Limitations}
-Four limitations require explicit statement.
+\emph{A registry is not a population.} The nine cohorts are volunteer donor
+panels, not random samples of ancestral populations. Who joins a marrow
+registry reflects recruitment, geography, age eligibility and community
+outreach. These frequencies describe registered donors in each self-reported
+category, and generalise to the underlying populations only insofar as
+registration is independent of HLA type, which is plausible but untested.
 
-First, our primary analysis treats HLA-A, HLA-B, and HLA-DRB1 as independent loci under HWE. In reality these loci are in strong LD in most human populations (e.g.\ the A*01:01--B*08:01--DRB1*03:01 ``8.1 ancestral haplotype'' common in Northern Europeans; multiple well-characterized high-frequency haplotypes in East Asians) \citep{maiers2007high}. Independence underestimates strict-match probability in populations with strong LD and is therefore a conservative assumption for the Europeans' match probability, which increases absolute disparity and could overstate the coating-driven gap reduction. We therefore re-ran the analysis using haplotype-level resampling in the two populations with publicly deposited LD tables (\cref{fig:sensitivity}, panel d); the direction of the disparity-ratio reduction was preserved, though absolute match probabilities shifted upward as expected. A fully LD-aware analysis for all six populations is blocked by the availability of per-population haplotype data at the resolution needed; this is the highest-priority future-work item.
+\emph{The frequencies are model estimates.} The source derives them from
+mixed-resolution typing using an expectation--maximisation algorithm against
+IMGT/HLA v3.4.0 \citep{gragert2013six}. Many donors were typed at low or
+intermediate resolution, so high-resolution frequencies are reconstructed
+rather than observed. Rare alleles carry more uncertainty than their reported
+precision suggests, and the estimates inherit the allele list and ambiguity
+structure of a 2013 release.
 
-Second, the parameter $\tau$ is a strong modeling abstraction. In reality, a stealth coating's ability to mask HLA recognition is likely a function of which alleles are mismatched, which epitopes are exposed at the cell surface, coating decay kinetics, and host effector-cell subtype. A scalar allele-count tolerance captures none of these dependencies. We mitigate this by reporting results across $\tau \in \{0, 1, 2\}$ rather than committing to a single value, and by treating the per-locus-tolerance variant (Supplementary \cref{supp:alt-tau}) as a sensitivity on the $\tau$ definition itself.
+\emph{Loci are treated as independent.} Match counts are convolved across
+loci under an independence assumption that linkage disequilibrium violates.
+The error is directional: it understates full-match probability in groups
+with common extended haplotypes, which are better characterised in European
+cohorts, so it is unlikely to manufacture the disparity reported here and may
+understate it. The source contains six-locus haplotype frequencies that would
+remove the assumption; incorporating them is the clearest available
+improvement and is not done here.
 
-Third, AFND population samples are themselves unevenly sized and selected, and some tables come from single-center studies that may not represent the full diversity of the named ancestry group. The samples used here range from $n = 712$ (Middle Eastern) to $n = 2{,}486$ (European CEU), with intermediate values for the other four populations (Han Chinese, $n = 1{,}792$; African American, $n = 1{,}235$; Mexican American, $n = 947$; South Asian, $n = 856$). We restricted to AFND's \emph{gold-standard} subset where available; nonetheless, our ``population'' labels are approximations to the underlying continuous population-genetic structure, and the smallest-sample populations are the ones where allele-frequency uncertainty contributes most to downstream match-probability uncertainty.
+\emph{Locus coverage is uneven and the reported sample sizes conceal it.} All
+donors were typed at HLA-A, -B and -DRB1; only $25.8\,\%$ were typed at
+HLA-C. The database nonetheless reports the full cohort size at every locus.
+The primary analysis therefore uses three loci, and the four-locus model is a
+sensitivity analysis only.
 
-Fourth, this analysis addresses donor-pool \emph{availability}; it does not address transplant clinical outcomes. Whether a coating-enabled partial-match graft would achieve engraftment, avoid GvHD, and produce long-term disease-free survival comparable to conventional matched transplants is an immunologic and clinical question that is not addressable in a population-genetics framework, and which we make no claim on.
+\emph{One locus table is truncated by a data-access limit.} Seventeen of the
+517 HLA-B alleles for the European Caucasian group could not be retrieved,
+holding $6.2\times10^{-4}$ of the mass. Bounding over every completion
+consistent with that mass places the effect on any reported probability below
+$5.6\times10^{-7}$, which is negligible at the precision reported here. The
+table is used renormalised and is recorded as incomplete in its provenance
+manifest.
+
+\emph{Race and ethnicity categories are administrative labels.} They are
+self-reported at recruitment, are not genetic ancestry, and their boundaries
+are inconsistent --- three distinct panels in this slate are labelled
+Hispanic and are not pooled here. Treating them as proxies for ancestry is a
+simplification the equity argument depends on.
+
+\emph{The tolerance parameter is an abstraction.} No published measurement
+maps any masking technology's efficacy onto a number of tolerable allele
+mismatches. Results are reported across $\tau \in \{0,1,2\}$ rather than at a
+calibrated value, and we do not claim any particular $\tau$ is achievable.
 
 \subsection*{Future work}
-The natural extensions are (i) a fully LD-aware haplotype model across all modeled populations, (ii) expansion of the locus set to the ``10/10'' (adding HLA-C and HLA-DQB1) or ``12/12'' (adding HLA-DPB1) matching definitions used in modern registries, (iii) allele-specific tolerance modeling in which $\tau$ is a function of which alleles are mismatched rather than a global scalar, and (iv) integration with a cost-effectiveness model to estimate the number of additional life-years under coating technology deployment at various assumed $\tau$ values.
+The single most valuable extension is to replace the independence assumption
+with the six-locus haplotype frequencies published alongside the allele
+frequencies used here, which would make the full-match estimates directly
+comparable to registry match-rate models. Coupling the compatibility
+distribution to a registry composition and availability model would convert
+per-pair probabilities into patient-level search outcomes, which is the
+quantity clinical readers care about and the one this analysis deliberately
+does not estimate.
 
-% ---------------------------------------------------------------
 \section{Conclusion}
 \label{sec:conclusion}
-A biodegradable stealth-polymer coating that enabled tolerance of one or two HLA allele-level mismatches would expand the HSCT donor pool unevenly across ancestries, in a way that disproportionately benefits patients from populations currently disadvantaged by registry genetics. The inter-population disparity ratio in our model declined monotonically with tolerance: under an idealized $\tau = 2$ coating, the disparity gap was reduced by $85\%$ relative to strict matching --- from a ratio of $30.8$ to $4.73$. The relative pool-expansion factor was 216-fold for African American patients versus 33-fold for European-ancestry patients, despite Europeans seeing the larger absolute increase in match probability. These estimates define the equity ceiling that such a technology could, in principle, attain, and provide a population-genetics target against which future clinical-translation work on stealth-coating therapies can be benchmarked.
+Relaxing the HLA matching threshold raises random-pair compatibility in every
+registry group studied, and raises it proportionally more in groups that
+start with less: a $3.5\times$ larger relative gain for the least-served than
+for the best-served. Over the same range the absolute difference between best-
+and worst-served widens by three orders of magnitude. Both statements follow
+from the same numbers, and an equity claim built on either one alone is
+incomplete. Differences in strict compatibility across groups are driven by
+allele-frequency diversity rather than by ancestry labels, which places the
+two best-served groups --- European Caucasian and Chinese --- within one per
+cent of each other, and makes the least-served group Caribbean Hispanic. We
+report compatibility between random pairs and not donor-search success, and
+the translation between them requires a registry model this analysis does not
+contain.
 
 \section*{Acknowledgments}
 We thank the Allele Frequency Net Database team for maintaining public access to the data used here, and Stanford iGEM research team for institutional mentorship and support.
