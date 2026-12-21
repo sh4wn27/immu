@@ -100,7 +100,18 @@ is committed at `tests/data/afnd_api_3257_A/` so the comparison runs offline.
 
   A bulk inventory of gold-standard populations is therefore **not** possible
   in one sweep; population discovery has to proceed country by country.
-- **`size` caps at 200**; larger values return HTTP 400.
+- **`size` caps at 500**, not 200: larger values return HTTP 400 with
+  "Page size must be between 1 and 500". Since pagination does not work, 500
+  is the hard ceiling on what any single query can return.
+- **`population` (exact population name) is the one filter that isolates a
+  single population.** `populationId`, `page`, `allele`, `sortBy`, and `locus`
+  on the populations endpoint are all accepted and silently ignored. Confirm a
+  filter actually narrows the result before trusting it.
+- **Undocumented endpoints the site itself uses:** `/api/hla/countries` (248
+  countries), `/api/hla/allele-frequencies/populations` (the full gold-standard
+  roster, 1,327 populations, unpaginated), and
+  `/api/populations/population-details?populationId=` (study metadata: method,
+  year, source, contact).
 - **`populationStandard`** accepts `goldOnly` / `goldAndSilver`, which is the
   gold-standard filter the analysis plan needs.
 - Useful fields: `allele`, `geneFrequency`, `population`, `populationId`,

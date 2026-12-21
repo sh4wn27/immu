@@ -32,8 +32,10 @@ import requests
 
 BASE_URL = "https://www.allelefrequencies.net/api/hla/allele-frequencies/search"
 
-#: The API rejects larger page sizes with HTTP 400.
-MAX_PAGE_SIZE = 200
+#: The API rejects larger page sizes with HTTP 400 ("Page size must be
+#: between 1 and 500"). Because pagination does not work, this is also the
+#: hard ceiling on how many records any single query can return.
+MAX_PAGE_SIZE = 500
 
 #: Guards against an unbounded walk if the API reports an implausible total.
 MAX_PAGES = 400
@@ -43,9 +45,14 @@ def build_query(locus: str, page: int, *, size: int = MAX_PAGE_SIZE,
                 **filters: str) -> str:
     """Return the full request URL for one page of an allele-frequency search.
 
-    ``filters`` carries documented API parameters such as ``country``,
+    ``filters`` carries API parameters such as ``population``, ``country``,
     ``geographicalRegion``, ``ethnicity`` or ``populationStandard``. Empty
     values are dropped so an unset filter never becomes ``param=``.
+
+    ``population`` (the exact population name) is the only filter observed to
+    isolate a single AFND population. ``populationId``, ``page``, ``locus`` on
+    the populations endpoint, ``allele`` and ``sortBy`` are all accepted and
+    silently ignored, so none of them can be relied on to narrow a query.
     """
     if not 1 <= size <= MAX_PAGE_SIZE:
         raise ValueError(f"Page size must be between 1 and {MAX_PAGE_SIZE}")
@@ -242,6 +249,9 @@ def main() -> None:
                         help="AFND population id, as shown on the population record")
     parser.add_argument("--locus", choices=["A", "B", "C", "DRB1"], required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--population",
+                        help="Exact AFND population name; the only filter that "
+                             "isolates one population")
     parser.add_argument("--country", help="Documented API filter used to narrow the query")
     parser.add_argument("--population-standard", choices=["goldOnly", "goldAndSilver"],
                         help="Restrict to AFND gold-standard populations")
@@ -254,10 +264,12 @@ def main() -> None:
         pages = [p.read_bytes() for p in args.pages]
         urls = [f"archived:{p.name}" for p in args.pages]
     else:
-        if not (args.country or args.population_standard):
-            parser.error("Give --country or --population-standard to narrow the query")
+        if not (args.population or args.country or args.population_standard):
+            parser.error("Give --population, --country or --population-standard "
+                         "to narrow the query")
         pages, urls = download_pages(
-            args.locus, country=args.country or "",
+            args.locus, population=args.population or "",
+            country=args.country or "",
             populationStandard=args.population_standard or "",
         )
     result = prepare_snapshot(pages, urls, args.out_dir, args.population_id,
