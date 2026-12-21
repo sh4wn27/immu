@@ -47,6 +47,11 @@ constraints, as the PDF specifies, until appropriate functional data exist.
 | Gragert 2013 is the source of the NMDP AFND records | Supported: abstract's "1,242,890 for European Caucasian" matches the AFND sample size exactly | Cite the paper directly; AFND's own article fields are empty |
 | The unreachable locus-B alleles bias the equity comparison | Bounded, not assumed: 5.6e-07 across every completion consistent with the missing mass | Adopted renormalised with complete=false recorded in the receipt |
 
+| Equity improves under coating tolerance | Split: the ratio falls 29.7 -> 8.6, the absolute gap grows 1,400x, and fold gain is 3.5x larger for the underserved | Report all three; the fold gain is the defensible form, the ratio alone is not |
+| Europeans are the best-served population | Contradicted: European Caucasian and Chinese differ by 0.8%; adding HLA-C flips the ranking | Drop the European-versus-everyone framing; name the locus set with any such claim |
+| African Americans are the worst-served population | Contradicted: Caribbean Hispanic is lowest at every tolerance | Correct throughout the rewrite |
+| Masking donor HLA prevents GvHD | Unresolved: masking donor HLA shields the graft from recipient recognition, which is rejection; GvHD is driven by donor T cells recognising recipient antigen | Figure 1 caption direction corrected; the mechanism question is flagged in paper.tex for the author |
+
 ## Completed Milestone
 
 - One archived AFND sample/locus, full manifest, checksums and SQLite import.
@@ -78,10 +83,19 @@ constraints, as the PDF specifies, until appropriate functional data exist.
 - Two caveats the citation exposed are recorded per dataset: EM-derived
   frequencies, and AFND overstating locus C coverage.
 - The one incomplete table is bounded and marked `complete: false`.
-- **Still outstanding:** every manuscript number is synthetic. The analysis
-  and text have not been regenerated against this data, and the draft's
-  flagged errors (reversed GvHD direction in a figure caption, duplicated
-  Reproducibility subsection, the unsupported 85% equity claim) are unfixed.
+### December 21, 2026 — analysis regenerated, manuscript errors corrected
+
+- Real results computed exactly (no Monte Carlo error) in
+  [RESULTS_DRAFT.md](manuscript/RESULTS_DRAFT.md); limitations in
+  [LIMITATIONS_DRAFT.md](manuscript/LIMITATIONS_DRAFT.md).
+- The three flagged draft errors are fixed: duplicated Reproducibility
+  subsection removed, Figure 1 immunology direction corrected, and the
+  "85% equity improvement" superseded by the split finding above.
+- The forbidden registry extrapolation ("several hundred additional grafts
+  per year") is removed.
+- **Still outstanding:** `paper.tex` itself has not been rewritten. Its
+  Results, Abstract and Discussion remain synthetic and it carries a
+  DO-NOT-SUBMIT notice until they are replaced.
 
 The pilot result is in [validation.json](../data/empirical/afnd_3257_A_2026-09-05/validation.json).
 Its full-match probability is about 3.88% for a random same-sample HWE pair at
