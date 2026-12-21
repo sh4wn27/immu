@@ -1,0 +1,20 @@
+{
+  "population": "USA NMDP Caribean Hispanic",
+  "sample_id": "3208",
+  "locus": "A",
+  "accessed": "2026-12-21",
+  "sample_size": 115374,
+  "retrieval": "json-api",
+  "source_url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Caribean+Hispanic&locus=A&showFrequencies=positives&size=500&page=1",
+  "sources": [
+    {
+      "path": "api_page_001.json",
+      "url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Caribean+Hispanic&locus=A&showFrequencies=positives&size=500&page=1",
+      "sha256": "6419784602ac9dd4c191454138874453f4c6a970d7440d2becb1e1dfbc22f153"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "8ecc989377a1a7a01702ebf487ba495c8e8ec63e1792fd4c434be3b535b55099"
+  }
+}

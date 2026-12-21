@@ -1,0 +1,20 @@
+{
+  "population": "USA NMDP Korean",
+  "sample_id": "3214",
+  "locus": "C",
+  "accessed": "2026-12-21",
+  "sample_size": 77584,
+  "retrieval": "json-api",
+  "source_url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Korean&locus=C&showFrequencies=positives&size=500&page=1",
+  "sources": [
+    {
+      "path": "api_page_001.json",
+      "url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Korean&locus=C&showFrequencies=positives&size=500&page=1",
+      "sha256": "dd6cf991a0f534ccc78d4fc638fd7efe03cd9e908393be985eefa36d8822382e"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "de2233e7d8385c25718284334e82ae1fc690b255aa1b3f0f2f05761378cf8150"
+  }
+}

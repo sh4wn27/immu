@@ -1,0 +1,20 @@
+{
+  "population": "USA NMDP South Asian Indian",
+  "sample_id": "3223",
+  "locus": "B",
+  "accessed": "2026-12-21",
+  "sample_size": 185391,
+  "retrieval": "json-api",
+  "source_url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+South+Asian+Indian&locus=B&showFrequencies=positives&size=500&page=1",
+  "sources": [
+    {
+      "path": "api_page_001.json",
+      "url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+South+Asian+Indian&locus=B&showFrequencies=positives&size=500&page=1",
+      "sha256": "4bca84bb0ea3ab84863cf2bc93689714b306c664583a330dec90399d25901c02"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "1b90d6b69a23ef50fc55b0bd1ee96d45c6265b13bf26b7188c92fd9f0d026b77"
+  }
+}

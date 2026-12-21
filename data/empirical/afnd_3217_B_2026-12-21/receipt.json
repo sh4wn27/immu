@@ -1,0 +1,20 @@
+{
+  "population": "USA NMDP Chinese",
+  "sample_id": "3217",
+  "locus": "B",
+  "accessed": "2026-12-21",
+  "sample_size": 99672,
+  "retrieval": "json-api",
+  "source_url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Chinese&locus=B&showFrequencies=positives&size=500&page=1",
+  "sources": [
+    {
+      "path": "api_page_001.json",
+      "url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Chinese&locus=B&showFrequencies=positives&size=500&page=1",
+      "sha256": "5d4f4d42e2c90eea4d39c64ed6519913e1ff1453eabc5dbffa3a8f789ca45cff"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "af375fced170b56288db5f1d924347fb80da6af9cc87999d277d07a953bedadf"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "population": "USA NMDP Middle Eastern or North Coast of Africa",
+  "sample_id": "3215",
+  "locus": "DRB1",
+  "accessed": "2026-12-21",
+  "sample_size": 70890,
+  "retrieval": "json-api",
+  "source_url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Middle+Eastern+or+North+Coast+of+Africa&locus=DRB1&showFrequencies=positives&size=500&page=1",
+  "sources": [
+    {
+      "path": "api_page_001.json",
+      "url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Middle+Eastern+or+North+Coast+of+Africa&locus=DRB1&showFrequencies=positives&size=500&page=1",
+      "sha256": "f649d2f6a998f9f4a55abc4e5da1f1d8caec31b130046056be1b20c6469c286a"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "2449e2958095c5cece26e094e90b0f4b21f4354a9b881e73da61935d4499fdb8"
+  }
+}

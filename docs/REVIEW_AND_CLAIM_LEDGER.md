@@ -42,6 +42,11 @@ constraints, as the PDF specifies, until appropriate functional data exist.
 | API `populationId` parameter filters results | Contradicted by probe: the parameter is accepted and silently ignored, returning the unfiltered set | Narrow by country/region/ethnicity, archive every page, select client-side; incomplete page walks rejected |
 | API results can be paged through | Contradicted December 19, 2026: `page` is silently ignored; pages 1, 2 and 7 of a 63-page result return byte-identical page-1 content | Only the first 200 records of a query are reachable; queries must be narrowed until complete in one page, and oversized queries now raise |
 
+| NMDP slate frequencies are observed high-resolution typings | Contradicted by Gragert 2013: frequencies are EM-derived from mixed-resolution typing against IMGT/HLA v3.4.0 | Describe as model estimates; AFND's calculatedFrequency is null, so the upstream derivation is invisible to the pipeline |
+| AFND sampleSize reflects donors typed at that locus | Contradicted: AFND reports the full cohort at every locus, but only 25.8% were typed at C and 5.2% at DQB1 | Primary analysis restricted to A, B, DRB1; locus C sensitivity only, with coverage stated |
+| Gragert 2013 is the source of the NMDP AFND records | Supported: abstract's "1,242,890 for European Caucasian" matches the AFND sample size exactly | Cite the paper directly; AFND's own article fields are empty |
+| The unreachable locus-B alleles bias the equity comparison | Bounded, not assumed: 5.6e-07 across every completion consistent with the missing mass | Adopted renormalised with complete=false recorded in the receipt |
+
 ## Completed Milestone
 
 - One archived AFND sample/locus, full manifest, checksums and SQLite import.

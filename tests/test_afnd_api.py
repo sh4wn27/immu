@@ -5,6 +5,7 @@ path must rebuild the archived HTML-era pilot table byte for byte, or the
 migration silently changes the data behind every published number.
 """
 
+import csv
 import json
 from pathlib import Path
 
@@ -171,9 +172,23 @@ def test_api_pages_reproduce_the_pilot_table(tmp_path):
     urls = [f"archived:{p.name}" for p in sorted(API_PAGES.glob("api_page_*.json"))]
     receipt = prepare_snapshot(pages, urls, tmp_path, 3257, "A", "2026-12-19")
 
-    expected = (PILOT / "frequencies.tsv").read_bytes()
-    assert (tmp_path / "frequencies.tsv").read_bytes() == expected
-    assert receipt["table"]["sha256"] == sha256(expected)
+    # Compared as values, not bytes: snapshots now carry the six decimals the
+    # API supplies, while the archived HTML-era table carries the four the web
+    # page displayed. The claim under test is that the numbers agree, not that
+    # the formatting does.
+    def read(path):
+        rows = csv.DictReader(path.open(), delimiter="\t")
+        return {r["allele"]: (float(r["frequency"]), int(r["sample_size"])) for r in rows}
+
+    produced = read(tmp_path / "frequencies.tsv")
+    archived = read(PILOT / "frequencies.tsv")
+    assert set(produced) == set(archived)
+    for allele, (freq, size) in archived.items():
+        got_freq, got_size = produced[allele]
+        assert got_size == size
+        assert abs(got_freq - freq) <= 5e-5, allele
+    assert abs(sum(f for f, _ in produced.values()) - 1.0) <= 1e-9
+    assert receipt["table"]["sha256"] == sha256((tmp_path / "frequencies.tsv").read_bytes())
     assert receipt["population"] == "Netherlands Leiden"
     assert receipt["sample_size"] == 1305
     assert receipt["retrieval"] == "json-api"
@@ -238,6 +253,39 @@ def test_download_detects_restored_pagination():
     session = Changing(page([record("A*01:01", 1.0)]))
     with pytest.raises(ValueError, match="pagination behaviour changed"):
         download_pages("A", session=session, country="Netherlands")
+
+
+def test_truncation_must_be_opted_into_and_is_recorded(tmp_path):
+    """An over-cap table is refused by default and flagged when accepted."""
+    records = [record("A*01:01", 0.6), record("A*02:01", 0.3)]
+    over_cap = page(records, current=1, total_pages=2, total=519)
+
+    with pytest.raises(ValueError, match="archive every page"):
+        prepare_snapshot([over_cap], ["https://example.invalid/1"], tmp_path, 3257, "A",
+                         "2026-12-21")
+
+    receipt = prepare_snapshot([over_cap], ["https://example.invalid/1"], tmp_path, 3257,
+                               "A", "2026-12-21", allow_incomplete=True)
+    assert receipt["complete"] is False
+    assert receipt["truncation"]["declared_records"] == 519
+    assert receipt["truncation"]["retrieved_records"] == 2
+    assert receipt["truncation"]["unreachable_records"] == 517
+    assert receipt["truncation"]["missing_mass"] == pytest.approx(0.1, abs=1e-9)
+
+
+def test_complete_snapshot_is_marked_complete(tmp_path):
+    records = [record("A*01:01", 0.5), record("A*02:01", 0.5)]
+    receipt = prepare_snapshot([page(records)], ["https://example.invalid/1"], tmp_path,
+                               3257, "A", "2026-12-21")
+    assert receipt["complete"] is True
+    assert receipt["truncation"] is None
+
+
+def test_truncation_flag_does_not_waive_other_checks(tmp_path):
+    """Only the mass check is waived; mixed populations are still rejected."""
+    rows = [record("A*01:01", 0.5), record("A*02:01", 0.4, sample_size=99)]
+    with pytest.raises(ValueError, match="Inconsistent sample sizes"):
+        select_population(rows, 3257, "A", allow_incomplete=True)
 
 
 def test_snapshot_requires_a_url_per_archived_page(tmp_path):

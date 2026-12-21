@@ -1,0 +1,20 @@
+{
+  "population": "USA NMDP Mexican or Chicano",
+  "sample_id": "3216",
+  "locus": "C",
+  "accessed": "2026-12-21",
+  "sample_size": 261235,
+  "retrieval": "json-api",
+  "source_url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Mexican+or+Chicano&locus=C&showFrequencies=positives&size=500&page=1",
+  "sources": [
+    {
+      "path": "api_page_001.json",
+      "url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Mexican+or+Chicano&locus=C&showFrequencies=positives&size=500&page=1",
+      "sha256": "c144c843409b700ff6024aa2efd22ee29d4aba3b67791d39add31b3ae8670cff"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "c40394d7fa6c413f2f7895b65913a9e6d6c15142e596c6133f8826f50027171d"
+  }
+}

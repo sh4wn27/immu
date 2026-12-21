@@ -1,0 +1,20 @@
+{
+  "population": "USA NMDP European Caucasian",
+  "sample_id": "3210",
+  "locus": "A",
+  "accessed": "2026-12-21",
+  "sample_size": 1242890,
+  "retrieval": "json-api",
+  "source_url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+European+Caucasian&locus=A&showFrequencies=positives&size=500&page=1",
+  "sources": [
+    {
+      "path": "api_page_001.json",
+      "url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+European+Caucasian&locus=A&showFrequencies=positives&size=500&page=1",
+      "sha256": "e98923c0e719f5e3f4b1cafad8b0f46331f28e4ba5e6a552eba8ad4b6706d5dd"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "cc7b07aa886fd59cd8966a42b210bf4bc1263b4b5b474023f606512dca1db255"
+  }
+}

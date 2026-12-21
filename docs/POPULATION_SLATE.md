@@ -39,25 +39,80 @@ its own vocabulary and say so.
   (n=1,305). Allele-frequency uncertainty stops being a leading error term.
 - **Complete two-field tables**, so no collapsing or imputation is needed.
 
+## Resolved since the proposal
+
+### 1. The citation is verified
+
+Gragert L, Madbouly A, Freeman J, Maiers M. "Six-locus high resolution HLA
+haplotype frequencies derived from mixed-resolution DNA typing for the entire
+US donor registry." *Human Immunology* 2013; 1313–1320.
+PMID 23806270, DOI 10.1016/j.humimm.2013.06.025 (via Europe PMC; PubMed
+blocks automated access).
+
+The match is decisive rather than circumstantial: the abstract states "Sample
+sizes at the detailed race level range from **1,242,890 for European
+Caucasian** to 1,376 Alaskan Native or Aleut", and AFND reports exactly
+1,242,890 for `USA NMDP European Caucasian`. The paper describes 21 detailed
+race subgroups, which is the set these nine are drawn from.
+
+### 2. Two caveats the citation exposes
+
+**The frequencies are EM-derived, not directly observed.** The paper computes
+haplotype frequencies from *mixed-resolution* typing using an
+expectation–maximization algorithm against the IMGT/HLA v3.4.0 allele list.
+These are model estimates reconstructed from partly low-resolution data, not
+counts of observed high-resolution genotypes. AFND's `calculatedFrequency`
+field is null for these records, so the pipeline's derived-value check does
+not catch it — the derivation happened upstream, before AFND.
+
+**AFND's `sampleSize` overstates locus C coverage.** AFND reports
+`sampleSize: 1242890` for European Caucasian at *every* locus, but the paper
+states "Overall 25.8% of the individuals were typed at the C locus, and 5.2%
+typed at the DQB1 locus, while **all individuals were typed for A, B, DRB1**".
+So the C-locus table rests on roughly a quarter of the cohort plus imputation,
+while carrying a sample size implying the whole cohort.
+
+*Consequence:* keep **A, B and DRB1** as the primary loci, which is already
+the plan and is exactly the set the paper typed completely. Treat locus C as
+a sensitivity analysis only, and state its typing coverage when used. Do not
+report C-locus sample sizes as AFND gives them.
+
+### 3. The locus B truncation is negligible — bounded, not assumed
+
+`scripts/bound_truncation.py` bounds the effect of the 17 unreachable alleles
+over *every* completion consistent with what is known (17 non-negative
+frequencies summing to the missing 0.00062), taking the two majorization
+extremes: all mass on one allele, and mass split evenly.
+
+| Quantity | Result |
+|---|---|
+| Width of the bound at locus B | 1.3 × 10⁻⁶ |
+| Widest difference, any match count across A/B/DRB1 | 5.6 × 10⁻⁷ |
+| P(6/6) | 0.00000267 under all three completions |
+
+The truncation cannot move any match probability by more than about one part
+in two million — four to five orders of magnitude below the effects the paper
+discusses. **Decision: use the renormalised table.** Retrieval still refuses
+it by default; `--accept-truncation` records it with `complete: false` and a
+`truncation` block giving the declared and retrieved counts and the missing
+mass, so it cannot be mistaken for a complete table later.
+
+### 4. Ethnicity vocabulary
+
+Default adopted: keep AFND's population names verbatim in the data and
+receipts, so provenance is traceable, and use neutral descriptive wording in
+the manuscript with an explicit mapping table. AFND's ethnicity field uses
+dated terms ("Oriental", "Caucasoid") that should not appear in the prose.
+Three distinct panels are labelled "Hispanic"; they are separate populations
+and must not be pooled without saying so.
+
 ## Open problems — read before adopting
 
-1. **European Caucasian locus B is not retrievable.** It has 517 positive
-   alleles against a hard API ceiling of 500 records per query, and AFND's
-   pagination does not work, so the remaining 17 cannot be fetched. Retrieval
-   refuses this locus rather than writing 500 alleles as if complete. The
-   missing mass is 0.000615 — small, and *within* `validate_frequencies`'s
-   0.001 rounding tolerance, which means it would pass validation silently if
-   forced through. It should not be forced through without a decision.
-   Options: (a) ask AFND for the full table or a bulk download, (b) use a
-   different European population for all four loci, (c) document the
-   truncation and renormalize, which slightly reduces the rare-allele tail for
-   the one population the equity comparison is measured *against*.
-2. **AFND records no publication for these.** The `article` fields are empty;
-   provenance is the registry submission and a contact address. The underlying
-   NMDP frequencies are published (Gragert et al., *Human Immunology*, 2013),
-   but that citation must be verified against these exact AFND records before
-   the manuscript claims it. The ledger's "prefer a published source" is not
-   satisfied by AFND's metadata alone.
+1. ~~**European Caucasian locus B is not retrievable.**~~ Resolved above:
+   bounded at 5.6 × 10⁻⁷ and adopted with an explicit truncation record.
+2. ~~**AFND records no publication for these.**~~ Resolved above: the citation
+   is verified by an exact sample-size match. AFND's own `article` fields
+   remain empty, so cite the paper directly rather than AFND's metadata.
 3. **Registry ≠ population.** A bone-marrow registry is a volunteer donor
    panel, not a random sample of an ancestral population, and its composition
    reflects recruitment. This supports statements about *allele frequencies

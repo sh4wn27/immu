@@ -1,0 +1,20 @@
+{
+  "population": "USA NMDP Hispanic South or Central American",
+  "sample_id": "3218",
+  "locus": "A",
+  "accessed": "2026-12-21",
+  "sample_size": 146714,
+  "retrieval": "json-api",
+  "source_url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Hispanic+South+or+Central+American&locus=A&showFrequencies=positives&size=500&page=1",
+  "sources": [
+    {
+      "path": "api_page_001.json",
+      "url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+Hispanic+South+or+Central+American&locus=A&showFrequencies=positives&size=500&page=1",
+      "sha256": "26eb21a15275ac053b0cdcb81e99028028fc279930139a7b21d0d9d4ea886175"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "83320040362d59a70a5057c22d66ffd693c27a17f913650d78b960d85f44e2f2"
+  }
+}

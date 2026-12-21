@@ -1,0 +1,20 @@
+{
+  "population": "USA NMDP African American pop 2",
+  "sample_id": "3201",
+  "locus": "DRB1",
+  "accessed": "2026-12-21",
+  "sample_size": 416581,
+  "retrieval": "json-api",
+  "source_url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+African+American+pop+2&locus=DRB1&showFrequencies=positives&size=500&page=1",
+  "sources": [
+    {
+      "path": "api_page_001.json",
+      "url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+African+American+pop+2&locus=DRB1&showFrequencies=positives&size=500&page=1",
+      "sha256": "5ce85b093463e37e682ee3fad996eecf420297f038ab6498816a31f2744f12f9"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "bac32e54ad227d599d252a37a7a98046c6d2204be0e862e9b028f3415c3a6e15"
+  }
+}

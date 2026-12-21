@@ -80,7 +80,7 @@ def parse_page(content: bytes) -> dict:
     return payload
 
 
-def collect_rows(pages: list[bytes]) -> list[dict]:
+def collect_rows(pages: list[bytes], *, allow_incomplete: bool = False) -> list[dict]:
     """Return the deduplicated union of records across archived pages.
 
     The API repeats the final page when asked for a page past ``totalPages``,
@@ -93,7 +93,7 @@ def collect_rows(pages: list[bytes]) -> list[dict]:
     expected_pages, expected_total = first["totalPages"], first["totalElements"]
     if expected_pages > MAX_PAGES:
         raise ValueError(f"Query spans {expected_pages} pages; narrow the filters")
-    if len(pages) != expected_pages:
+    if len(pages) != expected_pages and not allow_incomplete:
         raise ValueError(
             f"Archived {len(pages)} page(s) but the API reports {expected_pages}; "
             "archive every page before import"
@@ -116,12 +116,19 @@ def collect_rows(pages: list[bytes]) -> list[dict]:
     return list(seen.values())
 
 
-def select_population(rows: list[dict], population_id: int, locus: str) -> tuple[str, list[dict]]:
+def select_population(rows: list[dict], population_id: int, locus: str, *,
+                      allow_incomplete: bool = False) -> tuple[str, list[dict]]:
     """Narrow the union to one population and validate it as a usable table.
 
     Returns the population name and rows ordered by allele, in the same
     ``allele`` / ``frequency`` / ``sample_size`` shape the HTML fetcher wrote,
     so downstream snapshot and import code is unchanged.
+
+    Frequencies are written at six decimals, the precision the API itself
+    supplies. The HTML pages showed four, which is lossless for a small
+    cohort but not for a registry: in ``USA NMDP Mexican or Chicano`` at
+    locus A, 142 of 197 alleles fall below ``0.00005`` and would round to
+    zero, and the rounded table sums to 0.9987 rather than 1.
     """
     from .database import validate_frequencies
 
@@ -152,17 +159,25 @@ def select_population(rows: list[dict], population_id: int, locus: str) -> tuple
                 f"{record['allele']} carries a derived frequency; needs manual review"
             )
     table = [
-        dict(allele=str(r["allele"]), frequency=f"{float(r['geneFrequency']):.4f}",
+        dict(allele=str(r["allele"]), frequency=f"{float(r['geneFrequency']):.6f}",
              sample_size=sample_size)
         for r in sorted(selected, key=lambda r: str(r["allele"]))
     ]
-    validate_frequencies([r["allele"] for r in table], [r["frequency"] for r in table],
-                         locus, rounding_tolerance=0.001)
+    if allow_incomplete:
+        # The mass check is the thing being deliberately waived; every other
+        # check above still applies. Renormalisation happens at load time.
+        for r in table:
+            if not 0.0 <= float(r["frequency"]) <= 1.0:
+                raise ValueError(f"Frequency out of range for {r['allele']}")
+    else:
+        validate_frequencies([r["allele"] for r in table], [r["frequency"] for r in table],
+                             locus, rounding_tolerance=0.001)
     return names.pop(), table
 
 
 def prepare_snapshot(pages: list[bytes], urls: list[str], out_dir: Path,
-                     population_id: int, locus: str, accessed: str) -> dict:
+                     population_id: int, locus: str, accessed: str, *,
+                     allow_incomplete: bool = False) -> dict:
     """Preserve the API responses and produce a reproducible TSV and receipt.
 
     A receipt is not an approved manifest; study metadata requires reviewing
@@ -171,7 +186,10 @@ def prepare_snapshot(pages: list[bytes], urls: list[str], out_dir: Path,
     """
     if len(pages) != len(urls):
         raise ValueError("Each archived page needs its request URL")
-    population, rows = select_population(collect_rows(pages), population_id, locus)
+    declared = parse_page(pages[0])["totalElements"] if pages else 0
+    population, rows = select_population(
+        collect_rows(pages, allow_incomplete=allow_incomplete),
+        population_id, locus, allow_incomplete=allow_incomplete)
 
     table = io.StringIO(newline="")
     writer = csv.DictWriter(table, fieldnames=["allele", "frequency", "sample_size"],
@@ -181,10 +199,23 @@ def prepare_snapshot(pages: list[bytes], urls: list[str], out_dir: Path,
 
     files = {f"api_page_{n:03d}.json": raw for n, raw in enumerate(pages, start=1)}
     files["frequencies.tsv"] = table.getvalue().encode()
+    retrieved_mass = sum(float(r["frequency"]) for r in rows)
+    truncation = None
+    if allow_incomplete and declared > len(rows):
+        truncation = dict(
+            declared_records=declared, retrieved_records=len(rows),
+            unreachable_records=declared - len(rows),
+            retrieved_mass=round(retrieved_mass, 8),
+            missing_mass=round(1.0 - retrieved_mass, 8),
+            reason="AFND caps a query at %d records and ignores the page "
+                   "parameter, so the remainder cannot be retrieved"
+                   % MAX_PAGE_SIZE,
+        )
     receipt = dict(
         population=population, sample_id=str(population_id), locus=locus,
         accessed=accessed, sample_size=rows[0]["sample_size"],
-        retrieval="json-api", source_url=urls[0],
+        retrieval="json-api", complete=truncation is None,
+        truncation=truncation, source_url=urls[0],
         sources=[dict(path=f"api_page_{n:03d}.json", url=url,
                       sha256=hashlib.sha256(pages[n - 1]).hexdigest())
                  for n, url in enumerate(urls, start=1)],
@@ -204,6 +235,7 @@ def prepare_snapshot(pages: list[bytes], urls: list[str], out_dir: Path,
 
 
 def download_pages(locus: str, *, session: requests.Session | None = None,
+                   accept_truncation: bool = False,
                    **filters: str) -> tuple[list[bytes], list[str]]:
     """Retrieve one query's results, returning raw bytes and the URLs used.
 
@@ -221,15 +253,19 @@ def download_pages(locus: str, *, session: requests.Session | None = None,
     payload = parse_page(response.content)
 
     total_pages = payload["totalPages"]
-    if total_pages > 1:
+    if total_pages > 1 and not accept_truncation:
         raise ValueError(
             f"Query returns {payload['totalElements']} records over "
             f"{total_pages} pages, but AFND ignores the page parameter and "
             f"serves only the first {MAX_PAGE_SIZE}. Narrow the filters "
-            f"(for example add country=) until the result fits one page."
+            f"(for example add country=) until the result fits one page, or "
+            f"pass accept_truncation=True to record a deliberately "
+            f"incomplete table."
         )
 
     pages, urls = [response.content], [url]
+    if total_pages > 1:
+        return pages, urls
     second = build_query(locus, 2, **filters)
     probe = client.get(second, timeout=60)
     probe.raise_for_status()
@@ -257,6 +293,11 @@ def main() -> None:
                         help="Restrict to AFND gold-standard populations")
     parser.add_argument("--pages", type=Path, nargs="*",
                         help="Re-process archived page files instead of downloading")
+    parser.add_argument("--accept-truncation", action="store_true",
+                        help="Record a deliberately incomplete table when the "
+                             "result exceeds the API's record ceiling. The "
+                             "receipt then carries a truncation block and "
+                             "complete=false.")
     parser.add_argument("--accessed", default=date.today().isoformat())
     args = parser.parse_args()
 
@@ -268,12 +309,14 @@ def main() -> None:
             parser.error("Give --population, --country or --population-standard "
                          "to narrow the query")
         pages, urls = download_pages(
-            args.locus, population=args.population or "",
+            args.locus, accept_truncation=args.accept_truncation,
+            population=args.population or "",
             country=args.country or "",
             populationStandard=args.population_standard or "",
         )
     result = prepare_snapshot(pages, urls, args.out_dir, args.population_id,
-                              args.locus, args.accessed)
+                              args.locus, args.accessed,
+                              allow_incomplete=args.accept_truncation)
     print(json.dumps(result, indent=2))
     print("Snapshot prepared. Review study metadata and add manifest.json before database import.")
 
