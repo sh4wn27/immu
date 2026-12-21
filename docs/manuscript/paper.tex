@@ -50,6 +50,30 @@ Huanxuan Li\\
 \maketitle
 
 \begin{center}
+\fbox{\begin{minipage}{0.92\linewidth}
+\textbf{DRAFT --- DO NOT SUBMIT OR CIRCULATE (notice added 2026-12-21).}
+Every numerical result below this notice is \emph{synthetic}: it was produced
+by a generator that fabricated Zipf-distributed allele frequencies and
+invented study sample sizes while attributing them to AFND. The discarded
+headline claim of an ``85\,\% reduction in disparity'' is one of these.
+
+Real data now exists. The provenance database holds nine USA NMDP registry
+populations across HLA-A, -B, -C and -DRB1
+(\texttt{docs/POPULATION\_SLATE.md}). Results recomputed from it are in
+\texttt{docs/manuscript/RESULTS\_DRAFT.md} and differ from the text below by
+orders of magnitude --- strict match probability for the best-served
+population is $2.7\times10^{-6}$, not the $1.08\,\%$ claimed here. The
+direction of the headline finding also changes: the disparity \emph{ratio}
+falls, but the \emph{absolute} gap grows by three orders of magnitude.
+
+Replace the Results, Abstract and Discussion from
+\texttt{RESULTS\_DRAFT.md} and \texttt{LIMITATIONS\_DRAFT.md} before any
+further work on this file.
+\end{minipage}}
+\end{center}
+
+
+\begin{center}
 \fcolorbox{red}{white}{\parbox{0.9\textwidth}{\textbf{Development draft: synthetic results.}
 The tables and figures below were generated from artificial frequency distributions,
 not verified AFND observations. Empirical source claims and clinical/equity conclusions
@@ -80,8 +104,18 @@ This paper addresses that gap. We ask: if a stealth coating enabled functional t
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{fig1_schematic}
-\caption{Concept schematic of the modeled system. (a) Classical HLA-mismatched HSCT triggers GvHD due to host T-cell recognition of donor surface HLA epitopes. (b) A biodegradable stealth-polymer coating transiently masks donor HLA epitopes, enabling tolerance of $\tau$ allele-level mismatches. (c) The population-genetics abstraction this work models: AFND allele-frequency distributions feed a Monte-Carlo patient--donor pair simulation, which produces match probability $\Pr(\text{match}\mid\tau, p)$ and the inter-population disparity ratio $D(\tau)$.}
+\caption{Concept schematic of the modeled system. (a) In HLA-mismatched HSCT, donor-derived T cells in the graft recognise mismatched recipient HLA and attack host tissue, which is graft-versus-host disease; recipient T cells recognising donor HLA drive the opposite reaction, graft rejection. (b) A biodegradable stealth-polymer coating transiently masks donor HLA epitopes, enabling tolerance of $\tau$ allele-level mismatches. (c) The population-genetics abstraction this work models: AFND allele-frequency distributions feed a Monte-Carlo patient--donor pair simulation, which produces match probability $\Pr(\text{match}\mid\tau, p)$ and the inter-population disparity ratio $D(\tau)$.}
 \label{fig:schematic}
+
+% [AUTHOR NOTE 2026-12-21] The caption above previously reversed the immunology:
+% it attributed GvHD to host T cells recognising donor HLA, which is rejection,
+% not GvHD. Correcting the direction exposes a substantive question the text
+% does not resolve: a coating that masks DONOR surface HLA shields the graft from
+% RECIPIENT recognition, which addresses rejection. GvHD is driven by donor T cells
+% recognising recipient antigen, which masking donor HLA does not obviously prevent.
+% Decide which reaction the modelled tolerance is meant to represent before
+% submission; the matching model itself is agnostic, but the motivation is not.
+
 \end{figure} We do not claim to predict transplant outcomes; we claim only to put a numerical scale on how the donor-matching equation would change if coatings delivered what they aspire to deliver.
 
 % ---------------------------------------------------------------
@@ -147,15 +181,6 @@ pytest tests/                       # run simulator unit tests
 \end{verbatim}
 A synthetic-data fallback (\texttt{python -m hla\_sim.synthetic\_data}) is provided for running the pipeline without network access; synthetic output is clearly marked and is not used for any reported number.
 
-\subsection{Reproducibility}
-All analysis code is available at \url{https://github.com/sh4wn27/immu}. The random-number-generator seed is fixed at \texttt{20260424}. Figures 2--5 can be regenerated end-to-end from the repository root with:
-\begin{verbatim}
-python -m hla_sim.synthetic_data   # or hla_sim.fetch_afnd for real data
-python -m hla_sim.simulate
-python -m hla_sim.make_figures
-\end{verbatim}
-
-% ---------------------------------------------------------------
 \section{Results}
 \label{sec:results}
 
@@ -244,7 +269,14 @@ This study provides, to our knowledge, the first population-genetics estimate of
 \emph{Third,} the result is robust to the pre-specified modeling sensitivities. Locus-set expansion to include HLA-C, halving of simulated $N$, the alternative per-locus tolerance definition, and block-LD resampling all preserved the direction of $D(\tau)$ decline with $\tau$. Across the four configurations, the magnitude of the disparity-ratio reduction ranged from $70\%$ to $96\%$ of the strict baseline. The qualitative equity claim is therefore not an artifact of a single modeling choice.
 
 \paragraph{Clinical-translational context.}
-To make the magnitude concrete: current NMDP data indicate that roughly $84\%$ of African American HSCT-indicated patients fail to find an 8/8 matched unrelated donor within the clinically actionable search window, compared with $25\%$ of European-ancestry patients \citep{gragert2014hla}. Applying our $\tau = 2$ pool-expansion projection to the approximately $5{,}800$ African American patients per year in need of HSCT in the United States, a coating that operationally delivered the modeled tolerance would shift a substantial fraction of currently-unmatched African American patients into the matched bin --- on the order of several hundred additional grafts per year as a first-order upper bound --- versus a much smaller absolute increase for the better-served European-ancestry patient population. The relative-magnitude difference --- a 216-fold single-pair pool expansion in the population that needs it most, versus 33-fold in the already-advantaged population --- is exactly the equity outcome that this analysis was designed to quantify.
+% [REMOVED 2026-12-21] A paragraph here extrapolated the simulated pool expansion
+% to "several hundred additional grafts per year" for African American patients.
+% The claim ledger records that no registry composition, donor-count or availability
+% model exists in this project, so per-pair compatibility cannot be converted into
+% patients served. The underlying numbers were also synthetic. Reinstate only with
+% an explicit availability model and real inputs.
+%
+% Original text preserved in git history at the commit that removed it.
 
 These numbers are upper bounds in two distinct senses. First, they assume the coating acts as a perfect masker of $\tau$ allele-level mismatches, which no published technology has yet demonstrated at the clinical level; real-world efficacy will lie between $\tau = 0$ and $\tau = 2$. Second, they assume that allele-level mismatch masking suffices for clinical engraftment and durable chimerism, an immunologic assumption separate from graft availability. The numbers should be read as an equity ceiling and a comparison-across-populations benchmark, not as a clinical-outcome prediction.
 
