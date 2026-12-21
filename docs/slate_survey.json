@@ -1,0 +1,290 @@
+[
+ {
+  "populationId": "3210",
+  "population": "USA NMDP European Caucasian",
+  "sampleSize": 1242890,
+  "loci": {
+   "A": {
+    "n_alleles": 317,
+    "retrieved": 317,
+    "mass": 1.0,
+    "complete": true
+   },
+   "B": {
+    "n_alleles": 517,
+    "retrieved": 500,
+    "mass": 0.9994,
+    "complete": false
+   },
+   "C": {
+    "n_alleles": 181,
+    "retrieved": 181,
+    "mass": 1.0,
+    "complete": true
+   },
+   "DRB1": {
+    "n_alleles": 278,
+    "retrieved": 278,
+    "mass": 1.0,
+    "complete": true
+   }
+  },
+  "primary_complete": false
+ },
+ {
+  "populationId": "3201",
+  "population": "USA NMDP African American pop 2",
+  "sampleSize": 416581,
+  "loci": {
+   "A": {
+    "n_alleles": 196,
+    "retrieved": 196,
+    "mass": 1.0,
+    "complete": true
+   },
+   "B": {
+    "n_alleles": 321,
+    "retrieved": 321,
+    "mass": 1.0,
+    "complete": true
+   },
+   "C": {
+    "n_alleles": 129,
+    "retrieved": 129,
+    "mass": 1.0,
+    "complete": true
+   },
+   "DRB1": {
+    "n_alleles": 169,
+    "retrieved": 169,
+    "mass": 1.0,
+    "complete": true
+   }
+  },
+  "primary_complete": true
+ },
+ {
+  "populationId": "3216",
+  "population": "USA NMDP Mexican or Chicano",
+  "sampleSize": 261235,
+  "loci": {
+   "A": {
+    "n_alleles": 197,
+    "retrieved": 197,
+    "mass": 1.0,
+    "complete": true
+   },
+   "B": {
+    "n_alleles": 302,
+    "retrieved": 302,
+    "mass": 1.0,
+    "complete": true
+   },
+   "C": {
+    "n_alleles": 91,
+    "retrieved": 91,
+    "mass": 1.0,
+    "complete": true
+   },
+   "DRB1": {
+    "n_alleles": 167,
+    "retrieved": 167,
+    "mass": 1.0,
+    "complete": true
+   }
+  },
+  "primary_complete": true
+ },
+ {
+  "populationId": "3223",
+  "population": "USA NMDP South Asian Indian",
+  "sampleSize": 185391,
+  "loci": {
+   "A": {
+    "n_alleles": 144,
+    "retrieved": 144,
+    "mass": 1.0,
+    "complete": true
+   },
+   "B": {
+    "n_alleles": 242,
+    "retrieved": 242,
+    "mass": 1.0,
+    "complete": true
+   },
+   "C": {
+    "n_alleles": 79,
+    "retrieved": 79,
+    "mass": 1.0,
+    "complete": true
+   },
+   "DRB1": {
+    "n_alleles": 153,
+    "retrieved": 153,
+    "mass": 1.0,
+    "complete": true
+   }
+  },
+  "primary_complete": true
+ },
+ {
+  "populationId": "3217",
+  "population": "USA NMDP Chinese",
+  "sampleSize": 99672,
+  "loci": {
+   "A": {
+    "n_alleles": 133,
+    "retrieved": 133,
+    "mass": 1.0,
+    "complete": true
+   },
+   "B": {
+    "n_alleles": 227,
+    "retrieved": 227,
+    "mass": 1.0,
+    "complete": true
+   },
+   "C": {
+    "n_alleles": 57,
+    "retrieved": 57,
+    "mass": 1.0,
+    "complete": true
+   },
+   "DRB1": {
+    "n_alleles": 134,
+    "retrieved": 134,
+    "mass": 1.0,
+    "complete": true
+   }
+  },
+  "primary_complete": true
+ },
+ {
+  "populationId": "3214",
+  "population": "USA NMDP Korean",
+  "sampleSize": 77584,
+  "loci": {
+   "A": {
+    "n_alleles": 127,
+    "retrieved": 127,
+    "mass": 1.0,
+    "complete": true
+   },
+   "B": {
+    "n_alleles": 174,
+    "retrieved": 174,
+    "mass": 1.0,
+    "complete": true
+   },
+   "C": {
+    "n_alleles": 55,
+    "retrieved": 55,
+    "mass": 1.0,
+    "complete": true
+   },
+   "DRB1": {
+    "n_alleles": 93,
+    "retrieved": 93,
+    "mass": 1.0,
+    "complete": true
+   }
+  },
+  "primary_complete": true
+ },
+ {
+  "populationId": "3215",
+  "population": "USA NMDP Middle Eastern or North Coast of Africa",
+  "sampleSize": 70890,
+  "loci": {
+   "A": {
+    "n_alleles": 163,
+    "retrieved": 163,
+    "mass": 1.0,
+    "complete": true
+   },
+   "B": {
+    "n_alleles": 255,
+    "retrieved": 255,
+    "mass": 1.0,
+    "complete": true
+   },
+   "C": {
+    "n_alleles": 93,
+    "retrieved": 93,
+    "mass": 1.0,
+    "complete": true
+   },
+   "DRB1": {
+    "n_alleles": 156,
+    "retrieved": 156,
+    "mass": 1.0,
+    "complete": true
+   }
+  },
+  "primary_complete": true
+ },
+ {
+  "populationId": "3208",
+  "population": "USA NMDP Caribean Hispanic",
+  "sampleSize": 115374,
+  "loci": {
+   "A": {
+    "n_alleles": 146,
+    "retrieved": 146,
+    "mass": 1.0,
+    "complete": true
+   },
+   "B": {
+    "n_alleles": 243,
+    "retrieved": 243,
+    "mass": 1.0,
+    "complete": true
+   },
+   "C": {
+    "n_alleles": 55,
+    "retrieved": 55,
+    "mass": 1.0,
+    "complete": true
+   },
+   "DRB1": {
+    "n_alleles": 138,
+    "retrieved": 138,
+    "mass": 1.0,
+    "complete": true
+   }
+  },
+  "primary_complete": true
+ },
+ {
+  "populationId": "3218",
+  "population": "USA NMDP Hispanic South or Central American",
+  "sampleSize": 146714,
+  "loci": {
+   "A": {
+    "n_alleles": 195,
+    "retrieved": 195,
+    "mass": 1.0,
+    "complete": true
+   },
+   "B": {
+    "n_alleles": 318,
+    "retrieved": 318,
+    "mass": 1.0,
+    "complete": true
+   },
+   "C": {
+    "n_alleles": 81,
+    "retrieved": 81,
+    "mass": 1.0,
+    "complete": true
+   },
+   "DRB1": {
+    "n_alleles": 160,
+    "retrieved": 160,
+    "mass": 1.0,
+    "complete": true
+   }
+  },
+  "primary_complete": true
+ }
+]
