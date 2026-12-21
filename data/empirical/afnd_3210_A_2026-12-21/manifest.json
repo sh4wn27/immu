@@ -1,0 +1,43 @@
+{
+  "dataset_id": "afnd-3210-A-2026-12-21",
+  "kind": "empirical",
+  "provider": "AFND",
+  "population": "USA NMDP European Caucasian",
+  "sample_id": "3210",
+  "study_year": 2013,
+  "study_year_basis": "AFND population record Test date; matches the 2013 publication year",
+  "sample_size": 1242890,
+  "locus": "A",
+  "typing_resolution": "2-field",
+  "typing_methods": "SBT, SSP, SSCP, Sequencing",
+  "sample_context": "Be The Match / NMDP volunteer donor registry, United States",
+  "citation": "Gragert L, Madbouly A, Freeman J, Maiers M. Six-locus high resolution HLA haplotype frequencies derived from mixed-resolution DNA typing for the entire US donor registry. Human Immunology 2013; 1313-1320. PMID 23806270; doi:10.1016/j.humimm.2013.06.025. Database: Gonzalez-Galarza et al. (2020), Nucleic Acids Research 48:D783-D788.",
+  "source_url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+European+Caucasian&locus=A&showFrequencies=positives&size=500&page=1",
+  "accessed": "2026-12-21",
+  "complete": true,
+  "rounding_tolerance": 0.001,
+  "preprocessing": [
+    "Retrieved through the AFND JSON API (/api/hla/allele-frequencies/search) with showFrequencies=positives and the exact population name as the filter. The .asp pages the earlier fetcher scraped were retired and return 404.",
+    "Retrieved 317 positive two-field alleles in a single response. Zero-frequency rows are excluded by the query and contribute no mass.",
+    "Frequencies are written at the six decimals the API supplies. The four decimals the old HTML pages displayed are lossy for registry tables, where many alleles fall below 0.00005.",
+    "Retained source allele labels, frequencies and sample sizes unchanged; no aggregation, truncation, imputation or renaming."
+  ],
+  "limitations": [
+    "Volunteer bone-marrow registry panel, not a random sample of an ancestral population. Supports statements about registered donors; does not by itself support donor-search success, which also depends on registry size, donor availability and attrition.",
+    "Frequencies are expectation-maximization estimates reconstructed from mixed-resolution typing against IMGT/HLA v3.4.0, not observed high-resolution genotypes. AFND's calculatedFrequency field is null because the derivation happened upstream of AFND.",
+    "Race and ethnicity categories are self-reported administrative labels collected at recruitment, not genetic ancestry. Three distinct panels in this slate are labelled Hispanic and must not be pooled implicitly.",
+    "Per-locus frequencies only. Loci are combined under an independence assumption that linkage disequilibrium violates in a known direction; the source paper's six-locus haplotype frequencies would remove it.",
+    "Allele syntax is checked; names have not been independently validated against a pinned IPD-IMGT/HLA release."
+  ],
+  "sources": [
+    {
+      "path": "api_page_001.json",
+      "url": "https://www.allelefrequencies.net/api/hla/allele-frequencies/search?population=USA+NMDP+European+Caucasian&locus=A&showFrequencies=positives&size=500&page=1",
+      "sha256": "e98923c0e719f5e3f4b1cafad8b0f46331f28e4ba5e6a552eba8ad4b6706d5dd"
+    }
+  ],
+  "table": {
+    "path": "frequencies.tsv",
+    "sha256": "cc7b07aa886fd59cd8966a42b210bf4bc1263b4b5b474023f606512dca1db255"
+  }
+}

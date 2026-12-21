@@ -143,17 +143,39 @@ def read_manifest(path: Path) -> tuple[dict, list[str], np.ndarray, float, dict]
     alleles = [r["allele"] for r in rows]
     reported = np.array([float(r["frequency"]) for r in rows])
     if meta.get("provider") == "AFND":
-        from .fetch_afnd import parse_frequency_page
-
         source = next(s for s in meta["sources"] if s["url"] == meta["source_url"])
-        population, source_rows = parse_frequency_page(blobs[source["sha256"]],
-                                                       int(meta["sample_id"]), meta["locus"])
-        expected = [(r["allele"], float(r["frequency"]), r["sample_size"]) for r in source_rows]
+        raw = blobs[source["sha256"]]
+        if raw.lstrip()[:1] == b"{":
+            # JSON API snapshot. Re-derive the table from the archived response
+            # exactly as retrieval did, so the import checks the bytes rather
+            # than trusting a checksum over an already-processed file.
+            from .afnd_api import collect_rows, select_population
+
+            incomplete = not meta.get("complete", True)
+            population, source_rows = select_population(
+                collect_rows([raw], allow_incomplete=incomplete),
+                int(meta["sample_id"]), meta["locus"], allow_incomplete=incomplete)
+        else:
+            from .fetch_afnd import parse_frequency_page
+
+            population, source_rows = parse_frequency_page(raw, int(meta["sample_id"]),
+                                                           meta["locus"])
+        expected = [(r["allele"], float(r["frequency"]), int(r["sample_size"]))
+                    for r in source_rows]
         actual = [(r["allele"], float(r["frequency"]), int(r["sample_size"])) for r in rows]
         if population != meta["population"] or sorted(expected) != sorted(actual):
             raise ValueError("Processed TSV or population differs from the archived AFND source")
-    _, total = validate_frequencies(alleles, reported, meta["locus"],
-                                    rounding_tolerance=meta["rounding_tolerance"])
+    if meta.get("complete", True):
+        _, total = validate_frequencies(alleles, reported, meta["locus"],
+                                        rounding_tolerance=meta["rounding_tolerance"])
+    else:
+        # The mass check is waived only where the manifest declares the table
+        # incomplete and records why; every other check still applies.
+        if "truncation" not in meta:
+            raise ValueError("An incomplete dataset must carry a truncation record")
+        _, total = validate_frequencies(alleles, reported / reported.sum(), meta["locus"],
+                                        rounding_tolerance=0.0)
+        total = float(reported.sum())
     return meta, alleles, reported, total, blobs
 
 
