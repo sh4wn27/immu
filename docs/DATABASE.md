@@ -6,25 +6,28 @@ milestone, not the complete eight-week research programme.
 
 ## Current Data
 
-`data/immu.sqlite3` contains one empirical dataset: `afnd-3257-A-2026-09-05`.
-It has 29 positive HLA-A allele frequencies for **Netherlands Leiden**, AFND
-sample 3257, n=1305, test date 2008. The sample page describes blood donors,
-SSP/sequencing, and an unpublished submission by Willem Verduijn. No broad
-ancestry label or invented study count has been substituted.
+`data/immu.sqlite3` holds **37 empirical datasets**: the nine USA NMDP
+registry populations across HLA-A, -B, -C and -DRB1 (36 datasets, retrieved
+2026-12-21), plus the original Netherlands Leiden pilot (`afnd-3257-A-2026-09-05`,
+29 HLA-A alleles, n=1305).
 
-Sources: [AFND frequency query](https://www.allelefrequencies.net/hla6006a.asp?hla_population=3257&hla_locus=A&hla_show=%3E)
-and [population record](https://www.allelefrequencies.net/pop6001c.asp?pop_id=3257).
-The website supports direct queries through its
-[external access interface](https://www.allelefrequencies.net/extaccess.asp).
-The original response bytes, exact URLs, access date, SHA-256 checksums,
-processing decisions and limitations are retained in
-`data/empirical/afnd_3257_A_2026-09-05/`.
+The NMDP set is the paper's slate; see [POPULATION_SLATE.md](POPULATION_SLATE.md)
+for why it was chosen and what it cannot support. Source:
+Gragert et al., *Human Immunology* 2013, PMID 23806270 — verified against
+these records by an exact sample-size match (1,242,890 for European
+Caucasian). Frequencies are EM estimates from mixed-resolution typing, not
+observed high-resolution genotypes.
 
-The query includes all positive frequencies, 29 of 29 results on one page.
-They sum to 1.0. Excluded zero-frequency rows contribute no probability mass.
-There is no allele collapsing, mass imputation or numerical normalization for
-this pilot. The importer checks the processed table against the archived AFND
-rows, not just against a claimed checksum.
+Known gaps, both recorded in the manifests rather than smoothed over:
+
+- **European Caucasian locus B is incomplete** (500 of 517 alleles,
+  `complete: false`). Bounded at 5.6e-07 on any match probability by
+  `scripts/bound_truncation.py`.
+- **Locus C rests on 25.8% typing coverage**, though AFND reports the full
+  cohort size at every locus. Primary analysis uses A, B and DRB1 only.
+
+Every manuscript number predating this import is synthetic and must be
+regenerated.
 
 ## Reproduce
 

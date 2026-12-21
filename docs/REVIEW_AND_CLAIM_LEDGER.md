@@ -69,6 +69,20 @@ constraints, as the PDF specifies, until appropriate functional data exist.
   the database still holds one empirical dataset, and every manuscript number
   remains synthetic.
 
+### December 21, 2026 — the slate is in the database
+
+- **37 empirical datasets**: nine USA NMDP populations x four loci, plus the
+  pilot. One registry, one protocol, one year, n = 70,890 to 1,242,890.
+  See [POPULATION_SLATE.md](POPULATION_SLATE.md).
+- Citation verified by exact sample-size match, not inference.
+- Two caveats the citation exposed are recorded per dataset: EM-derived
+  frequencies, and AFND overstating locus C coverage.
+- The one incomplete table is bounded and marked `complete: false`.
+- **Still outstanding:** every manuscript number is synthetic. The analysis
+  and text have not been regenerated against this data, and the draft's
+  flagged errors (reversed GvHD direction in a figure caption, duplicated
+  Reproducibility subsection, the unsupported 85% equity claim) are unfixed.
+
 The pilot result is in [validation.json](../data/empirical/afnd_3257_A_2026-09-05/validation.json).
 Its full-match probability is about 3.88% for a random same-sample HWE pair at
 HLA-A alone. It is not a multi-locus transplant match rate or donor availability.
