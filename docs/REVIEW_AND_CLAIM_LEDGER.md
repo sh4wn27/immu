@@ -93,9 +93,63 @@ constraints, as the PDF specifies, until appropriate functional data exist.
   "85% equity improvement" superseded by the split finding above.
 - The forbidden registry extrapolation ("several hundred additional grafts
   per year") is removed.
-- **Still outstanding:** `paper.tex` itself has not been rewritten. Its
-  Results, Abstract and Discussion remain synthetic and it carries a
-  DO-NOT-SUBMIT notice until they are replaced.
+- **Superseded 2026-12-21 (commit 480cafd):** `paper.tex` was rewritten
+  against the real data. See the next entry for what that rewrite missed.
+
+### December 23, 2026 — supplementary material repaired, two Methods errors fixed
+
+The December 21 rewrite covered the Abstract, Methods, Results, Discussion,
+Limitations and Conclusion. It did not reach the appendix, and the appendix
+still reported the discarded synthetic study. Found and fixed:
+
+- **The whole supplementary appendix was synthetic.** Its source files are
+  dated 26 April 2026 and name six populations that are not in the slate
+  (`European (CEU)`, `Han Chinese`, ...). It claimed 18 (population, locus)
+  cells, which is 6x3; the real slate has 27. Its alternative-tolerance
+  section reported pooled disparity ratios of 10.4 and 4.7, computed from a
+  strict-match probability of 1.08% that the real data puts at 2.7e-06.
+  Both supplementary analyses are recomputed on the provenance database by
+  `scripts/run_supplementary_analyses.py`; figures S1 and S3 are redrawn by
+  `scripts/make_supplementary_figures.py`. Real values: every one of the 27
+  cells is within its predeclared five-SE bound, worst discrepancy 0.405
+  percentage points; per-locus disparity ratios 29.72 / 4.60 / 1.00 against
+  pooled 29.72 / 15.99 / 8.57. **The qualitative conclusion survives; every
+  number in the appendix changed.**
+- **The convergence appendix was dropped, not recomputed.** It bounded the
+  standard error of a Monte Carlo estimator in the pair count N. The reported
+  values are exact convolutions, so there is no N and no sampling error to
+  converge. `figS2_convergence` is deleted.
+- **Two closed forms in the Methods were wrong.** The displayed expression
+  for `Pr(m=2)` asserted an equality between two unequal quantities (its
+  left side evaluates to 0.0449 where the right side and the implementation
+  both give 0.0323). The compact form given for `Pr(m>=1)`,
+  `1-(1-sum f^2)^2`, is simply not that probability: 0.2604 against a true
+  0.4252. Neither error reached a reported number, because the implementation
+  never used either expression. Replaced with
+  `Pr(m=2) = 2(sum f^2)^2 - sum f^4` and the genotype-conditioned form of
+  `Pr(m=0)`, both verified against exhaustive enumeration.
+- **The Methods promised an analysis that does not exist** --- "a
+  haplotype-level sensitivity analysis for the two populations where AFND
+  publishes LD data" --- while the Sensitivity section two pages later
+  correctly said no such analysis was performed. The promise is removed.
+- **The Reproducibility section listed the retired pipeline** (`fetch_afnd`,
+  `hla_sim.simulate`, `hla_sim.make_figures`) and a GitHub URL misspelt
+  `hhttps://`. Replaced with the four scripts that actually regenerate the
+  reported numbers.
+- **The GvHD-versus-rejection question is resolved.** Masking donor HLA hides
+  it from recipient recognition, which is the host-versus-graft direction;
+  GvHD runs the other way and is untouched. `tau` is now read as a
+  host-versus-graft tolerance throughout, the Discussion states that
+  relaxing the threshold would raise the GvHD hazard the coating leaves in
+  place, and Figure 1 is redrawn to show two reactions rather than one box
+  reading "GvHD / rejection".
+- The stale red "Development draft: synthetic results" banner, which
+  contradicted the draft notice directly above it, is removed.
+
+Still outstanding: linkage disequilibrium. The loci are treated as
+independent, and the source's six-locus haplotype frequencies would remove
+the assumption. This is the paper's single largest modelling weakness and is
+stated as such in the Limitations.
 
 The pilot result is in [validation.json](../data/empirical/afnd_3257_A_2026-09-05/validation.json).
 Its full-match probability is about 3.88% for a random same-sample HWE pair at

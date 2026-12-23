@@ -1,8 +1,8 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  21 DEC 2026 00:50
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  23 DEC 2026 15:28
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
-**paper.tex
+**paper
 (./paper.tex
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -411,7 +411,7 @@ LaTeX Info: Redefining \cite on input line 694.
 Package: setspace 2022/12/04 v6.7b set line spacing
 )
 Package translations Info: No language package found. I am going to use `englis
-h' as default language. on input line 49.
+h' as default language. on input line 54.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
@@ -420,24 +420,24 @@ File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 (./paper.aux)
 \openout1 = `paper.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 49.
-LaTeX Font Info:    ... okay on input line 49.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 49.
-LaTeX Font Info:    ... okay on input line 49.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 49.
-LaTeX Font Info:    ... okay on input line 49.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 49.
-LaTeX Font Info:    ... okay on input line 49.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 49.
-LaTeX Font Info:    ... okay on input line 49.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 49.
-LaTeX Font Info:    ... okay on input line 49.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 49.
-LaTeX Font Info:    ... okay on input line 49.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 49.
-LaTeX Font Info:    ... okay on input line 49.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 49.
-LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 54.
+LaTeX Font Info:    ... okay on input line 54.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 54.
+LaTeX Font Info:    ... okay on input line 54.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 54.
+LaTeX Font Info:    ... okay on input line 54.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 54.
+LaTeX Font Info:    ... okay on input line 54.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 54.
+LaTeX Font Info:    ... okay on input line 54.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 54.
+LaTeX Font Info:    ... okay on input line 54.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 54.
+LaTeX Font Info:    ... okay on input line 54.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 54.
+LaTeX Font Info:    ... okay on input line 54.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 54.
+LaTeX Font Info:    ... okay on input line 54.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -501,17 +501,17 @@ File: translations-basic-dictionary-english.trsl (english translation file `tra
 nslations-basic-dictionary')
 )
 Package translations Info: loading dictionary `translations-basic-dictionary' f
-or `english'. on input line 49.
-LaTeX Info: Redefining \microtypecontext on input line 49.
-Package microtype Info: Applying patch `item' on input line 49.
-Package microtype Info: Applying patch `toc' on input line 49.
-Package microtype Info: Applying patch `eqnum' on input line 49.
+or `english'. on input line 54.
+LaTeX Info: Redefining \microtypecontext on input line 54.
+Package microtype Info: Applying patch `item' on input line 54.
+Package microtype Info: Applying patch `toc' on input line 54.
+Package microtype Info: Applying patch `eqnum' on input line 54.
 
 
-Package microtype Warning: Unable to apply patch `footnote' on input line 49.
+Package microtype Warning: Unable to apply patch `footnote' on input line 54.
 
-Package microtype Info: Applying patch `verbatim' on input line 49.
-LaTeX Info: Redefining \microtypesetup on input line 49.
+Package microtype Info: Applying patch `verbatim' on input line 54.
+LaTeX Info: Redefining \microtypesetup on input line 54.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
@@ -526,13 +526,13 @@ Package microtype Info: No adjustment of character kerning.
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
 (RS)
 )
-Package hyperref Info: Link coloring OFF on input line 49.
+Package hyperref Info: Link coloring OFF on input line 54.
 
 (./paper.out) (./paper.out)
 \@outlinefile=\write3
 \openout3 = `paper.out'.
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 51.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 56.
 
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
@@ -541,7 +541,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/local/texlive/2026/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 51.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 56.
 
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -552,43 +552,73 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 ) [1
 
 {/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}] [2]
-<figures/fig1_schematic.pdf, id=125, 614.295pt x 505.89pt>
+<figures/fig1_schematic.pdf, id=122, 650.43pt x 549.25201pt>
 File: figures/fig1_schematic.pdf Graphic file (type pdf)
 <use figures/fig1_schematic.pdf>
-Package pdftex.def Info: figures/fig1_schematic.pdf  used on input line 132.
-(pdftex.def)             Requested size: 399.29463pt x 328.8323pt.
- [3] [4 <./figures/fig1_schematic.pdf>] [5] [6]
-Overfull \hbox (0.35304pt too wide) in paragraph at lines 259--260
-\OT1/cmr/m/n/10.95 (-20) A synthetic-data fall-back (\OT1/cmtt/m/n/10.95 python
- -m hla[]sim.synthetic[]data\OT1/cmr/m/n/10.95 (-20) ) is pro-vided for run-nin
-g the pipeline
- []
-
-[7]
-<figures/fig2_allele_entropy.pdf, id=263, 664.88402pt x 317.98799pt>
+Package pdftex.def Info: figures/fig1_schematic.pdf  used on input line 135.
+(pdftex.def)             Requested size: 399.29463pt x 337.18875pt.
+ [3] [4 <./figures/fig1_schematic.pdf>] [5] [6] [7]
+<figures/fig2_allele_entropy.pdf, id=261, 664.88402pt x 317.98799pt>
 File: figures/fig2_allele_entropy.pdf Graphic file (type pdf)
 <use figures/fig2_allele_entropy.pdf>
-Package pdftex.def Info: figures/fig2_allele_entropy.pdf  used on input line 27
-8.
+Package pdftex.def Info: figures/fig2_allele_entropy.pdf  used on input line 29
+6.
 (pdftex.def)             Requested size: 375.80544pt x 179.73146pt.
- [8{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.en
-c} <./figures/fig2_allele_entropy.pdf>] [9] [10] [11] (./paper.bbl [12]
-[13]) [14] (./paper.aux)
+ [8 <./figures/fig2_allele_entropy.pdf>]
+[9{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
+}] [10] [11] [12] (./paper.bbl [13])
+<figures/figS1_validation.pdf, id=364, 751.60799pt x 310.761pt>
+File: figures/figS1_validation.pdf Graphic file (type pdf)
+<use figures/figS1_validation.pdf>
+Package pdftex.def Info: figures/figS1_validation.pdf  used on input line 579.
+(pdftex.def)             Requested size: 469.75502pt x 194.22514pt.
+
+pdfTeX warning (ext4): destination with the same identifier (name{figure.1}) ha
+s been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.584 ...s predeclared five-standard-error bound.}
+                                                  
+pdfTeX warning (ext4): destination with the same identifier (name{figure.1}) ha
+s been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.584 ...s predeclared five-standard-error bound.}
+                                                   [14]
+<figures/figS3_alt_tau.pdf, id=370, 780.51598pt x 317.98799pt>
+File: figures/figS3_alt_tau.pdf Graphic file (type pdf)
+<use figures/figS3_alt_tau.pdf>
+Package pdftex.def Info: figures/figS3_alt_tau.pdf  used on input line 610.
+(pdftex.def)             Requested size: 469.75502pt x 191.38136pt.
+
+pdfTeX warning (ext4): destination with the same identifier (name{figure.2}) ha
+s been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.615 ...much faster under the per-locus reading.}
+                                                  
+pdfTeX warning (ext4): destination with the same identifier (name{figure.2}) ha
+s been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.615 ...much faster under the per-locus reading.}
+                                                   [15 <./figures/figS1_validat
+ion.pdf>] [16 <./figures/figS3_alt_tau.pdf>] (./paper.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `paper.out' has not changed.
-(rerunfilecheck)             Checksum: E64D1F0A53A0B46F0C8A9E4AC1DDE6AA;4740.
+(rerunfilecheck)             Checksum: C926C08756BB50F68368BCBE436CD6B6;4590.
  ) 
 Here is how much of TeX's memory you used:
- 18907 strings out of 467525
- 364489 string characters out of 5418982
+ 18933 strings out of 467525
+ 365222 string characters out of 5418982
  802528 words of memory out of 5000000
- 47391 multiletter control sequences out of 15000+600000
- 644919 words of font info for 180 fonts, out of 8000000 for 9000
+ 47416 multiletter control sequences out of 15000+600000
+ 644918 words of font info for 180 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,10n,80p,1337b,1195s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,10n,80p,1426b,1195s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb>
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><
@@ -606,10 +636,10 @@ ve/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive
 26/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/202
 6/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive
 /2026/texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb>
-Output written on paper.pdf (14 pages, 296255 bytes).
+Output written on paper.pdf (16 pages, 337423 bytes).
 PDF statistics:
- 457 PDF objects out of 1000 (max. 8388607)
- 275 compressed objects within 3 object streams
- 64 named destinations out of 1000 (max. 500000)
- 36019 words of extra memory for PDF output out of 42996 (max. 10000000)
+ 602 PDF objects out of 1000 (max. 8388607)
+ 301 compressed objects within 4 object streams
+ 65 named destinations out of 1000 (max. 500000)
+ 36021 words of extra memory for PDF output out of 42996 (max. 10000000)
 

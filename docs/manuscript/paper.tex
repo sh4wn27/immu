@@ -1,15 +1,20 @@
 % Modeling the equity impact of partial HLA mismatch tolerance
-% via biodegradable stealth coatings: a population-genetics simulation.
+% via biodegradable stealth coatings: an exact population-genetics model.
 %
 % Target venue: Journal of Emerging Investigators (JEI).
 % Build: pdflatex paper && bibtex paper && pdflatex paper && pdflatex paper
 %
-% Numbers in this manuscript are produced by the Monte-Carlo pipeline in
-% src/hla_sim/ from an AFND-shape allele-frequency table set documented
-% in data/raw/SOURCES.md. Regenerate end-to-end with:
-%   python -m hla_sim.synthetic_data
-%   python -m hla_sim.simulate
-%   python -m hla_sim.make_figures
+% Numbers in this manuscript are computed exactly, by convolving per-locus
+% Hardy-Weinberg distributions over the nine USA NMDP registry groups held in
+% the provenance database data/immu.sqlite3; every dataset traces back to an
+% archived AFND response and a reviewed manifest. Regenerate end-to-end with:
+%   PYTHONPATH=src python scripts/run_equity_analysis.py
+%   PYTHONPATH=src python scripts/make_entropy_figure.py
+%   PYTHONPATH=src python scripts/run_supplementary_analyses.py
+%   PYTHONPATH=src python scripts/make_supplementary_figures.py
+% The synthetic generator (hla_sim.synthetic_data) and the Monte Carlo
+% sampler (hla_sim.simulate) are retained only as implementation checks.
+% No reported number comes from either.
 
 \documentclass[11pt]{article}
 
@@ -34,7 +39,7 @@
 
 \title{
 \textbf{Modeling the equity impact of partial HLA mismatch tolerance via biodegradable stealth-polymer coatings:\\
-A population-genetics simulation}
+An exact population-genetics model}
 }
 
 \author{
@@ -44,25 +49,30 @@ Huanxuan Li\\
 \small \texttt{2027hli@tjhsst.edu}
 }
 
-\date{October 2025}
+\date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{center}
 \fbox{\begin{minipage}{0.92\linewidth}
-\textbf{DRAFT --- internal review copy (2026-12-21).}
-The Abstract, Methods, Results, Discussion, Limitations and Conclusion have
-been rewritten against real data: nine USA NMDP registry groups across HLA-A,
--B and -DRB1, held in the project's provenance database and traceable to
-archived source responses. Figures 1 and 2 are current; Figure 2 was
-regenerated from the same data.
+\textbf{DRAFT --- internal review copy (2026-12-23).}
+Every section has now been written against real data: nine USA NMDP registry
+groups across HLA-A, -B and -DRB1, held in the project's provenance database
+and traceable to archived source responses. The supplementary material was
+recomputed on the same data on 2026-12-23; it had been left on the discarded
+synthetic tables when the main text was rewritten, and its numbers
+contradicted the Results. The convergence appendix was dropped rather than
+recomputed, because the reported values are exact and have no sampling error
+to converge.
 
-Two items remain open before submission. The schematic in Figure~1 still
-depicts the masking mechanism, and the question of which immune reaction a
-tolerance parameter represents is raised but not resolved (see the Discussion).
-Linkage disequilibrium is assumed away throughout, and the source's six-locus
-haplotype frequencies would remove that assumption.
+Which immune reaction the tolerance parameter represents is now resolved: it
+is read throughout as host-versus-graft only (see the Discussion), and
+Figure~1 says so.
+
+One item remains open before submission. Linkage disequilibrium is assumed
+away throughout, and the source's six-locus haplotype frequencies would
+remove that assumption.
 
 An earlier version of this manuscript reported results from fabricated
 allele-frequency tables, including a claim of an ``85\,\% reduction in
@@ -72,14 +82,6 @@ every current number is recorded in
 \end{minipage}}
 \end{center}
 
-
-\begin{center}
-\fcolorbox{red}{white}{\parbox{0.9\textwidth}{\textbf{Development draft: synthetic results.}
-The tables and figures below were generated from artificial frequency distributions,
-not verified AFND observations. Empirical source claims and clinical/equity conclusions
-in this preserved draft are unsupported and require revision. This draft is not ready
-for submission. See the September 5, 2026 research review and claim ledger.}}
-\end{center}
 
 % ---------------------------------------------------------------
 \begin{abstract}
@@ -98,8 +100,9 @@ tolerance $\tau \in \{0, 1, 2\}$ pooled allele mismatches. Strict ($\tau=0$)
 compatibility ranged from $2.67\times10^{-6}$ in European Caucasian donors to
 $8.99\times10^{-8}$ in Caribbean Hispanic donors, a 29.7-fold spread that
 tracks allele-frequency diversity almost exactly: mean per-locus Shannon
-entropy was lowest in the best-served group (4.06 bits) and highest in the
-worst-served (4.86 bits). Relaxing the threshold to $\tau=2$ reduced the
+entropy was lowest in the best-served group (4.06 bits) and close to the
+maximum in the worst-served (4.86 bits, against 4.88 bits for the most
+diverse group). Relaxing the threshold to $\tau=2$ reduced the
 best-to-worst \emph{ratio} from 29.7 to 8.6, but increased the \emph{absolute}
 difference between them from $2.58\times10^{-6}$ to $3.71\times10^{-3}$, a
 factor of \num{1436}. These two statements are both correct and answer
@@ -117,31 +120,21 @@ additionally depends on registry size and donor availability.
 \section{Introduction}
 \label{sec:intro}
 
-Allogeneic hematopoietic stem cell transplantation (HSCT) is the only established curative treatment for several hematologic malignancies, severe aplastic anemias, and transfusion-dependent hemoglobinopathies such as \(\beta\)-thalassemia and sickle-cell disease. The therapeutic principle is simple --- a patient's diseased hematopoietic system is ablated and replaced with a donor's stem cells --- but its success depends on immunologic compatibility between the donor graft and the recipient. Mismatches at the classical human leukocyte antigen (HLA) loci, especially HLA-A, HLA-B, HLA-C, and HLA-DRB1, are a leading driver of graft-versus-host disease (GvHD), a major cause of non-relapse mortality after HSCT \citep{lee2007high,tiercy2016hla,choo2007hla}.
+Allogeneic hematopoietic stem cell transplantation (HSCT) is the only established curative treatment for several hematologic malignancies, severe aplastic anemias, and transfusion-dependent hemoglobinopathies such as \(\beta\)-thalassemia and sickle-cell disease. The therapeutic principle is simple --- a patient's diseased hematopoietic system is ablated and replaced with a donor's stem cells --- but its success depends on immunologic compatibility between the donor graft and the recipient. Mismatches at the classical human leukocyte antigen (HLA) loci, especially HLA-A, HLA-B, HLA-C, and HLA-DRB1, provoke immune reactions in both directions: recipient T cells recognising donor HLA drive rejection and graft failure, while donor-derived T cells in the graft recognising recipient antigen drive graft-versus-host disease (GvHD), a major cause of non-relapse mortality after HSCT \citep{lee2007high,tiercy2016hla,choo2007hla}. Donor--recipient HLA matching is the principal clinical control on both.
 
 Two features of HLA genetics make matched-donor availability a population-level problem. First, the classical HLA loci are among the most polymorphic regions of the human genome, with thousands of alleles documented at two-field (protein-distinguishing) resolution. Second, and crucially, allele frequencies differ sharply between ancestry groups; a haplotype that is common in one population may be absent or rare in another. As a consequence, the probability that a patient finds an HLA-matched unrelated donor on registries such as the U.S.\ National Marrow Donor Program (NMDP) is strongly stratified by self-reported ancestry. \citet{gragert2014hla} estimated that the probability of identifying an 8/8 matched unrelated donor in the NMDP registry was approximately 75\% for white European Americans but only 16--19\% for Black Americans, 37--46\% for Hispanic Americans, and 40\% for Asian or Pacific Islander Americans, with similar gaps documented for South Asian and Indigenous patients \citep{barker2019cord}. This disparity is persistent despite decades of registry-expansion effort: growing registries has improved absolute match rates but has not closed the relative gap, because the number of rare alleles to cover in an under-represented population grows nearly as fast as the registry does.
 
 A complementary strategy targets the \emph{matching threshold} rather than the donor pool. Recent work in cell-surface engineering has explored biodegradable stealth-polymer coatings --- amphiphilic polymer brushes, zwitterionic PEG-like layers, or lipid-anchored masking moieties --- that transiently shield donor-cell surface epitopes from host T-cell recognition while preserving engraftment capacity \citep{teramura2010polymer,cabric2007islet}. In principle, a coating that functionally masks one or two HLA mismatches at the recipient's immune-recognition interface would let transplantation clinics accept donors who are not a strict high-resolution match, expanding the effective pool without changing registry composition. The in vitro immunology literature has focused on demonstrating mixed-lymphocyte-reaction (MLR) suppression and short-term engraftment in animal models. The complementary population-level question --- \emph{how much} such a technology would reshape donor availability, and for which patients --- has, to our knowledge, not been quantitatively addressed.
 
-This paper addresses that gap. We ask: if a stealth coating enabled functional tolerance of one or two HLA allele-level mismatches, how much would donor-pool match probability expand, and would the expansion disproportionately benefit ethnically underserved patients? We operationalize ``partial-mismatch tolerance'' via a single scalar parameter $\tau \in \{0, 1, 2\}$ representing the number of allele-level mismatches the coating is assumed to mask. We answer the quantitative question with a Monte-Carlo simulation that samples diploid patient--donor pairs from population-specific HLA-A, HLA-B, and HLA-DRB1 allele-frequency distributions drawn from the Allele Frequency Net Database \citep{gonzalez2020afnd}, counts allele-level matches per pair, and reports match probability under each $\tau$ for six representative populations: European (CEU), Han Chinese, African American, South Asian, Middle Eastern, and Mexican American. We then compute an inter-population \emph{disparity ratio} (maximum to minimum match probability across populations) as a function of $\tau$, and examine its sensitivity to the choice of loci, the assumption of inter-locus independence, and the definition of $\tau$ itself.
+This paper addresses that gap. We ask: if a stealth coating enabled functional tolerance of one or two HLA allele-level mismatches, how much would donor-pool match probability expand, and would the expansion disproportionately benefit ethnically underserved patients? We operationalize ``partial-mismatch tolerance'' via a single scalar parameter $\tau \in \{0, 1, 2\}$ representing the number of allele-level mismatches the coating is assumed to mask. We answer the quantitative question without a sampling step. Because the per-locus match-count distribution has a closed form under Hardy--Weinberg equilibrium, the distribution of the match count pooled across loci follows exactly by convolution. We apply it to two-field HLA-A, HLA-B, and HLA-DRB1 allele frequencies for nine self-reported race and ethnicity groups in the United States donor registry \citep{gragert2013six}, obtained from the Allele Frequency Net Database \citep{gonzalez2020afnd}, and report random-pair compatibility under each $\tau$. We then summarise the gap between the best- and worst-served groups three ways --- as a ratio, as an absolute difference, and as each group's gain against its own baseline --- because the first two move in opposite directions here and the ratio alone has been over-read before. Finally we examine the sensitivity of the result to the choice of loci and to the definition of $\tau$ itself.
 
-\Cref{fig:schematic} summarizes the conceptual model the simulation operationalizes. The contribution is a first-order quantitative estimate of the equity ceiling achievable by stealth-coating technologies, framed in population-genetics rather than clinical terms.
+\Cref{fig:schematic} summarizes the conceptual model this calculation operationalizes. The contribution is a first-order quantitative estimate of the equity ceiling achievable by stealth-coating technologies, framed in population-genetics rather than clinical terms.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{fig1_schematic}
-\caption{Concept schematic of the modeled system. (a) In HLA-mismatched HSCT, donor-derived T cells in the graft recognise mismatched recipient HLA and attack host tissue, which is graft-versus-host disease; recipient T cells recognising donor HLA drive the opposite reaction, graft rejection. (b) A biodegradable stealth-polymer coating transiently masks donor HLA epitopes, enabling tolerance of $\tau$ allele-level mismatches. (c) The population-genetics abstraction this work models: AFND allele-frequency distributions feed a Monte-Carlo patient--donor pair simulation, which produces match probability $\Pr(\text{match}\mid\tau, p)$ and the inter-population disparity ratio $D(\tau)$.}
+\caption{Concept schematic of the modelled system. (a) An HLA mismatch provokes two distinct reactions running in opposite directions. Recipient T cells recognising mismatched donor HLA drive host-versus-graft rejection and graft failure; donor-derived T cells in the graft recognising recipient antigen drive graft-versus-host disease. (b) A biodegradable stealth-polymer coating transiently masks HLA epitopes on the donor cell surface, hiding them from recipient recognition. The tolerance parameter $\tau$ therefore represents allele mismatches made acceptable in the host-versus-graft direction; graft-versus-host disease runs the other way and is not addressed by masking donor HLA. (c) The population-genetics abstraction this work models: AFND allele-frequency distributions for nine registry groups feed an exact per-locus Hardy--Weinberg calculation, convolved across loci to give compatibility $P(\tau, p)$ and the between-group gap measures.}
 \label{fig:schematic}
-
-% [AUTHOR NOTE 2026-12-21] The caption above previously reversed the immunology:
-% it attributed GvHD to host T cells recognising donor HLA, which is rejection,
-% not GvHD. Correcting the direction exposes a substantive question the text
-% does not resolve: a coating that masks DONOR surface HLA shields the graft from
-% RECIPIENT recognition, which addresses rejection. GvHD is driven by donor T cells
-% recognising recipient antigen, which masking donor HLA does not obviously prevent.
-% Decide which reaction the modelled tolerance is meant to represent before
-% submission; the matching model itself is agnostic, but the motivation is not.
-
 \end{figure} We do not claim to predict transplant outcomes; we claim only to put a numerical scale on how the donor-matching equation would change if coatings delivered what they aspire to deliver.
 
 % ---------------------------------------------------------------
@@ -169,11 +162,11 @@ Each retrieved table is archived with its originating request, a checksum and
 a reviewed manifest recording typing method, collection year and known
 limitations, so every number in this paper is traceable to a stored response.
 
-\subsection{Allele and genotype sampling}
-Let $f^{(p,\ell)}_k$ denote the frequency of allele $k$ at locus $\ell \in \{\text{A}, \text{B}, \text{DRB1}\}$ in population $p$, with $\sum_k f^{(p,\ell)}_k = 1$. Under the Hardy--Weinberg equilibrium (HWE) assumption, we modeled each diploid individual in population $p$ as carrying two independent draws at each locus: for each of the three loci, we drew two allele indices independently with probabilities $f^{(p,\ell)}_\cdot$. A simulated \emph{patient--donor pair} was constructed by drawing two such individuals independently from the same population. We made no attempt to model linkage disequilibrium (LD) between the three loci in the primary analysis; the limitations of this independence assumption, and a haplotype-level sensitivity analysis for the two populations where AFND publishes LD data, are discussed in \cref{sec:discussion}.
+\subsection{Allele and genotype model}
+Let $f^{(p,\ell)}_k$ denote the frequency of allele $k$ at locus $\ell \in \{\text{A}, \text{B}, \text{DRB1}\}$ in population $p$, with $\sum_k f^{(p,\ell)}_k = 1$. Under the Hardy--Weinberg equilibrium (HWE) assumption, a diploid individual in population $p$ carries two independent draws at each locus, with probabilities $f^{(p,\ell)}_\cdot$, and a \emph{patient--donor pair} is two such individuals drawn independently from the same population. We model no linkage disequilibrium (LD) between the three loci: the loci are treated as independent throughout, and no haplotype-level analysis is performed. The source publishes multi-locus haplotype frequencies that would support one, and this is the single largest modelling weakness of the paper; it is taken up in \cref{sec:discussion}.
 
 \subsection{Match counting and effective-match definition}
-For each simulated patient--donor pair $(g_p, g_d)$ and each locus $\ell$, we counted allele-level matches using a multiset intersection of the patient's two alleles against the donor's two alleles. Formally, if the patient carries $\{a_1, a_2\}$ and the donor $\{b_1, b_2\}$ at locus $\ell$, the per-locus match count is
+For a patient--donor pair $(g_p, g_d)$ and each locus $\ell$, allele-level matches are counted by a multiset intersection of the patient's two alleles against the donor's two alleles. Formally, if the patient carries $\{a_1, a_2\}$ and the donor $\{b_1, b_2\}$ at locus $\ell$, the per-locus match count is
 \begin{equation}
     m_\ell = \lvert \{a_1, a_2\} \cap_\text{ms} \{b_1, b_2\} \rvert \in \{0, 1, 2\},
 \end{equation}
@@ -217,18 +210,28 @@ $R(\tau) = 1$ denotes equal compatibility across groups. $R$ alone is a poor
 summary: it is bounded below by 1 and compresses mechanically as
 probabilities rise, so we report all three and draw conclusions from $G$.
 
-\subsection{Simulator validation}
-We validated the simulator against an analytical closed form. Under HWE and allele-level matching at a \emph{single} locus, the probability that two independently sampled diploid individuals match (in the sense of $m_\ell = 2$) admits a closed form in terms of the allele-frequency vector $f$:
+\subsection{The per-locus closed form}
+\label{sec:closed-form}
+Both quantities the convolution needs have closed forms in the
+allele-frequency vector $f$. A full diploid match at one locus requires the
+donor's unordered pair to equal the patient's, which gives
 \begin{equation}
-    \Pr(m_\ell = 2) \;=\; \sum_k f_k^4 \;+\; 2 \!\!\sum_{k < k'} f_k^2 f_{k'}^2 \;+\; 4 \!\!\sum_{k < k'} f_k^2 f_{k'}^2
-    \;=\; \Bigl(\sum_k f_k^2\Bigr)^2 + \sum_{k<k'} 2 f_k^2 f_{k'}^2.
+    \Pr(m_\ell = 2) \;=\; 2\Bigl(\sum_k f_k^2\Bigr)^{\!2} \;-\; \sum_k f_k^4 .
+    \label{eq:hwe-full}
 \end{equation}
-More practically, the probability that at least one allele is shared (i.e.\ $m_\ell \geq 1$) has the compact form
+No shared allele requires both of the donor's draws to avoid both of the
+patient's, so conditioning on the patient's genotype gives
 \begin{equation}
-    \Pr(m_\ell \geq 1) \;=\; 1 \;-\; \bigl(1 - \textstyle\sum_k f_k^2\bigr)^2,
-    \label{eq:hwe-closed}
+    \Pr(m_\ell = 0) \;=\; \sum_k f_k^2 \bigl(1 - f_k\bigr)^2
+      \;+\; \sum_{k < k'} 2 f_k f_{k'} \bigl(1 - f_k - f_{k'}\bigr)^2 ,
+    \label{eq:hwe-none}
 \end{equation}
-which is the probability that no allele carried by the donor equals any allele carried by the patient, computed from the probability that a single random donor allele matches neither patient allele. We re-ran the simulator at single-locus granularity against the closed form of \cref{eq:hwe-closed} for every (population, locus) pair; agreement is shown in Supplementary \cref{supp:validation}.
+with $\Pr(m_\ell = 1)$ following as the remainder. These three values are what
+the implementation evaluates; nothing is estimated. We verified
+\crefrange{eq:hwe-full}{eq:hwe-none} against exhaustive enumeration over all
+ordered allele draws on small frequency vectors, and separately against the
+retained Monte Carlo sampler at every (population, locus) cell of the slate
+(Supplementary \cref{supp:validation}).
 
 \subsection{Sensitivity analyses}
 We report one sensitivity analysis: the locus set. Adding HLA-C and
@@ -239,24 +242,39 @@ highest, so it is reported with the result it affects
 typed at HLA-C, this model is weaker evidence than the three-locus primary
 analysis rather than an extension of it.
 
-Two further analyses would be informative and are \emph{not} performed here.
-A haplotype-resampled model would relax the independence assumption between
-loci; the source publishes six-locus haplotype frequencies that would support
-it. A per-locus tolerance definition --- $\tau$ mismatches permitted at each
-locus rather than pooled across loci --- would be more permissive than the
-pooled definition used throughout, and would be the better model if a masking
-effect were locus-proximal. Both are left to future work, and no robustness
-claim is made on their behalf.
+We report a second sensitivity analysis on the definition of $\tau$ itself.
+A per-locus definition --- $\tau$ mismatches permitted at each locus rather
+than pooled across them --- is the better model if a masking effect were
+locus-proximal, and it is far more permissive. It is recomputed exactly in
+Supplementary \cref{supp:alt-tau}. The direction of the headline result
+survives it; the magnitude does not, so we report the pooled definition,
+which is the conservative one.
+
+One analysis that would be informative is \emph{not} performed here. A
+haplotype-resampled model would relax the independence assumption between
+loci, and the source publishes multi-locus haplotype frequencies that would
+support it. It is left to future work, and no robustness claim is made on its
+behalf.
 
 \subsection{Reproducibility}
-All analysis code, data-fetching scripts, figure generators, and tests are available at \url{hhttps://github.com/sh4wn27/immu}. The random-number-generator seed is fixed at \texttt{20260424}; every script re-derives that seed via \texttt{numpy.random.default\_rng} rather than mutating global state. Figures 2--5 can be regenerated end-to-end from the repository root with:
+All analysis code, the data-fetching layer, figure generators, and tests are
+available at \url{https://github.com/sh4wn27/immu}. The frequency tables are
+not re-fetched at analysis time: each was archived from the source API,
+reviewed against a manifest, and imported into the provenance database
+\texttt{data/immu.sqlite3}, so every number below traces to a stored response
+rather than to a live query. Each reported result regenerates from that
+database, from the repository root:
 \begin{verbatim}
-python -m hla_sim.fetch_afnd        # fetch real AFND data
-python -m hla_sim.simulate          # run Monte-Carlo, write match_results.csv
-python -m hla_sim.make_figures      # regenerate all paper figures
-pytest tests/                       # run simulator unit tests
+PYTHONPATH=src python scripts/run_equity_analysis.py
+PYTHONPATH=src python scripts/make_entropy_figure.py
+PYTHONPATH=src python scripts/run_supplementary_analyses.py
+PYTHONPATH=src python scripts/make_supplementary_figures.py
+PYTHONPATH=src python -m pytest tests/        # 80 tests
 \end{verbatim}
-A synthetic-data fallback (\texttt{python -m hla\_sim.synthetic\_data}) is provided for running the pipeline without network access; synthetic output is clearly marked and is not used for any reported number.
+The main results involve no random numbers. Sampling enters only the
+supplementary implementation check of \Cref{supp:validation}, which draws
+pairs with \texttt{numpy.random.default\_rng} seeded at \texttt{20260424}
+rather than mutating global state, so that check is reproducible too.
 
 \section{Results}
 \label{sec:results}
@@ -424,14 +442,20 @@ served or transplants enabled.
 The modelling in this paper is agnostic about mechanism: $\tau$ is a number of
 allele mismatches deemed acceptable, whatever makes them acceptable. The
 motivating technology is not agnostic, and the distinction matters for how
-these results should be read. Masking HLA epitopes on donor cells shields the
-graft from recognition by recipient immune cells, which is the host-versus-
-graft direction that drives rejection. Graft-versus-host disease runs the
-other way: donor-derived T cells in the graft recognise recipient antigen.
-A masking approach therefore maps more naturally onto rejection than onto
-GvHD, and any clinical reading of a tolerance parameter should state which
-reaction it is meant to represent. We do not resolve that question here, and
-the compatibility results above do not depend on it.
+these results should be read. Masking HLA epitopes on donor cells hides them
+from recognition by recipient immune cells, which is the host-versus-graft
+direction that drives rejection and graft failure. Graft-versus-host disease
+runs the other way: donor-derived T cells in the graft recognise recipient
+antigen, which masking donor HLA does not prevent. We therefore read $\tau$
+throughout as a tolerance in the host-versus-graft direction only. On that
+reading the quantity we report is the probability that a pair is acceptable
+for transplantation under a relaxed matching rule, not a prediction that the
+transplant succeeds: graft-versus-host disease is a separate hazard of
+mismatch that the coating leaves in place, and relaxing the matching
+threshold would raise it. Any clinical benefit from pool expansion would have
+to be weighed against that, which this model does not attempt. The
+compatibility results above are unchanged by this reading, because the
+matching arithmetic does not depend on which reaction motivates it.
 
 \subsection*{Limitations}
 \emph{A registry is not a population.} The nine cohorts are volunteer donor
@@ -518,7 +542,7 @@ We thank the Allele Frequency Net Database team for maintaining public access to
 All analysis code, data-fetching scripts, and figure-generation code are available at \url{https://github.com/sh4wn27/immu}.
 
 \section*{Author contributions}
-H.L.\ designed the study, wrote the simulation code, performed the analyses, and wrote the manuscript.
+H.L.\ designed the study, wrote the analysis code, performed the analyses, and wrote the manuscript.
 
 % ---------------------------------------------------------------
 \bibliographystyle{plainnat}
@@ -526,19 +550,70 @@ H.L.\ designed the study, wrote the simulation code, performed the analyses, and
 
 % ---------------------------------------------------------------
 \appendix
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
 \section{Supplementary Material}
 \label{supp}
 
-\subsection{Simulator validation against closed-form Hardy--Weinberg}
+\subsection{The retained sampler against the closed form}
 \label{supp:validation}
-We validated the simulator against two analytically tractable HWE quantities at each locus. First, the homozygosity coefficient $F = \sum_k f_k^2$ equals the probability that two independent random allele draws from the population are identical; we compared this closed form to the empirical fraction of pairs in which the patient's first allele matches the donor's first allele. Second, the closed form $\Pr(m_\ell = 2) = 2(\sum f^2)^2 - \sum f^4$ for the probability of a fully matched diploid pair at a single locus; we compared this to the empirical fraction of simulated pairs with $m_\ell = 2$. Across all 18 (population, locus) cells, the maximum absolute discrepancy was $0.27$ percentage points for the single-allele test and $0.18$ percentage points for the full-match test, well within Monte-Carlo bootstrap noise. (Figure S1.)
+Every number in the main text is computed exactly, so there is no simulation
+error to bound. The repository nonetheless retains the seeded Monte Carlo
+sampler the analysis originally used, and we report its agreement with the
+closed form as a check on the implementation rather than on the result.
 
-\subsection{Convergence}
-\label{supp:convergence}
-Standard error of the match-probability estimator falls as $N^{-1/2}$. We re-ran the simulation at $N \in \{10^3, 5{\times}10^3, 10^4, 5{\times}10^4, 10^5, 2{\times}10^5\}$ pairs for the Han Chinese population, the median-baseline cell, and computed bootstrap SE at $\tau = 0, 1, 2$. The empirical SE--$N$ slope on a log-log plot tracks the predicted $N^{-1/2}$ rate within $0.05$ exponent units. At the $N = \num{100000}$ pairs used in the main analysis, bootstrap SE was $0.027$ percentage points at $\tau = 0$ and below $0.18$ percentage points at $\tau = 2$ for every reported estimate. (Figure S2.)
+At each locus the single-locus match distribution has the closed form
+$\Pr(m_\ell = 2) = 2(\sum_k f_k^2)^2 - \sum_k f_k^4$, with $\Pr(m_\ell = 0)$
+obtained by summing over unordered genotype pairs that share no allele. We
+drew $N = \num{100000}$ independent pairs per cell from each table and
+compared the sampled frequencies of $m_\ell \in \{0, 1, 2\}$ against these
+values, at all \num{27} (population, locus) cells of the primary slate. Each
+cell was tested against a bound declared in advance: five standard errors of
+the sampling distribution plus $1/N$. Every cell passed. The largest
+discrepancy anywhere was $0.405$ percentage points, in South Asian Indian
+HLA-A, the cell with the highest single-allele match probability and so the
+largest sampling variance (\Cref{fig:validation}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS1_validation}
+\caption{The retained Monte Carlo sampler against the exact closed
+form, over the \num{27} (population, locus) cells of the primary slate.
+(a) Sampled against exact $\Pr(m_\ell = 2)$, with the line of equality.
+(b) The largest discrepancy across $m_\ell \in \{0, 1, 2\}$ in each cell.
+Every cell fell within its predeclared five-standard-error bound.}
+\label{fig:validation}
+\end{figure}
 
 \subsection{Alternative per-locus tolerance definition}
 \label{supp:alt-tau}
-We re-ran the analysis with a per-locus tolerance ($\tau$ mismatches allowed \emph{at each locus}) rather than pooled across loci. This definition is substantially more permissive: at $\tau = 2$ per-locus, every simulated pair clears the threshold for every population, yielding $D = 1.0$. At $\tau = 1$ per-locus, however, the disparity ratio was $D = 2.63$, in between the pooled values at $\tau = 1$ ($D = 10.4$) and $\tau = 2$ ($D = 4.7$). The qualitative monotonic-decrease pattern with $\tau$ was therefore preserved under both definitions. (Figure S3.)
+Throughout the main text $\tau$ counts allele mismatches pooled across the
+three loci, the sense in which 6/6, 5/6 and 4/6 are used clinically. We
+recomputed the analysis under the alternative reading, in which $\tau$
+mismatches are allowed \emph{at each locus}. Under independence that
+requirement factorises, $P = \prod_\ell \Pr(m_\ell \ge 2 - \tau)$, so this
+variant is also exact.
+
+The per-locus definition is far more permissive, and increasingly so with
+$\tau$: at $\tau = 1$ it raises compatibility by roughly two orders of
+magnitude in every group (European Caucasian $1.76\times10^{-4}$ pooled
+against $2.57\times10^{-2}$ per locus), and at $\tau = 2$ it admits every
+pair in every group, giving a disparity ratio of exactly $1$. The
+disparity ratio falls monotonically with $\tau$ under both definitions ---
+from $29.7$ at $\tau = 0$ to $16.0$ and $8.6$ pooled, against $4.6$ and $1.0$
+per locus --- so the qualitative finding does not depend on which definition
+is adopted, but its magnitude depends on it strongly. The pooled definition
+is the conservative choice and the one we report (\Cref{fig:alt-tau}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS3_alt_tau}
+\caption{Tolerance pooled across loci against tolerance applied
+per locus, computed exactly. (a) Compatibility by registry group, log scale;
+the per-locus definition admits every pair at $\tau = 2$. (b) The
+best-to-worst disparity ratio falls monotonically with $\tau$ under both
+definitions, but much faster under the per-locus reading.}
+\label{fig:alt-tau}
+\end{figure}
 
 \end{document}
