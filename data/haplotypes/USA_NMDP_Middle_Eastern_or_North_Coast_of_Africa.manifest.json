@@ -1,0 +1,9 @@
+{
+  "population": "USA NMDP Middle Eastern or North Coast of Africa",
+  "url": "https://www.allelefrequencies.net/api/hla/haplotype-frequencies/search?population=USA+NMDP+Middle+Eastern+or+North+Coast+of+Africa&size=500",
+  "sha256": "198e17ca5e224b5808f794867c77c5195fd1bc71f8e29317d278feb3d9c08f00",
+  "retrieved": "2026-12-23",
+  "n_records": 61,
+  "total_elements": 61,
+  "source": "Gragert L, Madbouly A, Freeman J, Maiers M. Hum Immunol 2013; 1313-1320. PMID 23806270. AFND exposes only the most common haplotypes of this table."
+}

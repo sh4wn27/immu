@@ -146,10 +146,41 @@ still reported the discarded synthetic study. Found and fixed:
 - The stale red "Development draft: synthetic results" banner, which
   contradicted the draft notice directly above it, is removed.
 
-Still outstanding: linkage disequilibrium. The loci are treated as
-independent, and the source's six-locus haplotype frequencies would remove
-the assumption. This is the paper's single largest modelling weakness and is
-stated as such in the Limitations.
+### December 23, 2026 — the independence assumption is bounded, not removed
+
+Linkage disequilibrium was the last open item. It is still assumed away in the
+reported numbers, but it is no longer asserted to be harmless.
+
+- **AFND carries the Gragert 2013 six-locus haplotypes for the slate**, at
+  `/api/hla/haplotype-frequencies/search` — an endpoint the project had not
+  used. Sample sizes, year and study type match the allele tables exactly
+  (1,242,890 / 2013 / Bone Marrow Registry for European Caucasian).
+- **It exposes only the most common 57–81 per group, covering 8.8–28.9% of
+  the mass.** Too little to recompute the analysis. Note the frequencies are
+  **percentages** here, unlike the allele endpoint's fractions.
+- **A one-sided bound is still available.** Collapse each haplotype onto
+  A/B/DRB1; two individuals carrying the same unordered haplotype pair must
+  match at every locus. Summing P(pair)² over observed pairs gives a rigorous
+  lower bound on the true full-match probability — it discards all unobserved
+  haplotypes and all matching-without-phase, so it can only understate.
+- **Result: independence understates in all nine groups, by 3× to 67×.** The
+  direction earlier drafts asserted is now established. The margin is larger
+  than any effect the paper reports.
+- **The factors are NOT comparable between groups.** The bound is weaker where
+  coverage is thinner, and coverage varies 8.8%–28.9%. The smallest factor
+  (African American, 3×) has the thinnest coverage (8.8%); that is as easily
+  seeing less as weaker LD. Ranking groups by these factors, or using them to
+  correct Table 1, would repeat the error that produced the discarded "85%
+  equity improvement" — reading a quantity whose denominator varies as though
+  it did not. Whether LD moves the disparity measures is left open.
+- Raw responses and manifests archived under `data/haplotypes/`; the analysis
+  reruns offline from them. `scripts/bound_ld.py`, `src/hla_sim/haplotypes.py`,
+  22 new tests checking the bound against exhaustive enumeration rather than
+  against itself. 102 tests pass; paper 17pp, clean.
+
+Still outstanding: removing the assumption, which needs the complete haplotype
+tables from the registry. AFND's public subset is not sufficient, and no
+registration or license acceptance was performed here.
 
 The pilot result is in [validation.json](../data/empirical/afnd_3257_A_2026-09-05/validation.json).
 Its full-match probability is about 3.88% for a random same-sample HWE pair at

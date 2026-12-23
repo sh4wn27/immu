@@ -70,9 +70,11 @@ Which immune reaction the tolerance parameter represents is now resolved: it
 is read throughout as host-versus-graft only (see the Discussion), and
 Figure~1 says so.
 
-One item remains open before submission. Linkage disequilibrium is assumed
-away throughout, and the source's six-locus haplotype frequencies would
-remove that assumption.
+Linkage disequilibrium is still assumed away in the reported numbers, but it
+is no longer merely asserted to be harmless: \cref{sec:ld} bounds the error
+below and shows independence understates full-match compatibility in all nine
+groups, by at least $3$ to $67$ times. Removing the assumption needs the
+complete haplotype tables, which AFND does not carry.
 
 An earlier version of this manuscript reported results from fabricated
 allele-frequency tables, including a claim of an ``85\,\% reduction in
@@ -113,7 +115,10 @@ group gained \num{5444}-fold from $\tau=0$ to $\tau=2$ against \num{1570}-fold
 for the best-served. Relaxed matching therefore helps under-served groups
 disproportionately in relative terms while widening absolute differences. We
 report compatibility between random pairs, not donor-search success, which
-additionally depends on registry size and donor availability.
+additionally depends on registry size and donor availability. Loci are
+modelled as independent; bounding the linkage disequilibrium that ignores
+shows every absolute probability reported here is an underestimate, in all
+nine groups and by at least threefold.
 \end{abstract}
 
 % ---------------------------------------------------------------
@@ -163,7 +168,7 @@ a reviewed manifest recording typing method, collection year and known
 limitations, so every number in this paper is traceable to a stored response.
 
 \subsection{Allele and genotype model}
-Let $f^{(p,\ell)}_k$ denote the frequency of allele $k$ at locus $\ell \in \{\text{A}, \text{B}, \text{DRB1}\}$ in population $p$, with $\sum_k f^{(p,\ell)}_k = 1$. Under the Hardy--Weinberg equilibrium (HWE) assumption, a diploid individual in population $p$ carries two independent draws at each locus, with probabilities $f^{(p,\ell)}_\cdot$, and a \emph{patient--donor pair} is two such individuals drawn independently from the same population. We model no linkage disequilibrium (LD) between the three loci: the loci are treated as independent throughout, and no haplotype-level analysis is performed. The source publishes multi-locus haplotype frequencies that would support one, and this is the single largest modelling weakness of the paper; it is taken up in \cref{sec:discussion}.
+Let $f^{(p,\ell)}_k$ denote the frequency of allele $k$ at locus $\ell \in \{\text{A}, \text{B}, \text{DRB1}\}$ in population $p$, with $\sum_k f^{(p,\ell)}_k = 1$. Under the Hardy--Weinberg equilibrium (HWE) assumption, a diploid individual in population $p$ carries two independent draws at each locus, with probabilities $f^{(p,\ell)}_\cdot$, and a \emph{patient--donor pair} is two such individuals drawn independently from the same population. We model no linkage disequilibrium (LD) between the three loci: the loci are treated as independent throughout, and the reported probabilities are computed under that assumption. The source publishes six-locus haplotype frequencies \citep{gragert2013six}; the subset of them AFND exposes is too small to recompute the analysis, but large enough to bound the error the assumption introduces, which we do in \cref{sec:ld}. This remains the single largest modelling weakness of the paper.
 
 \subsection{Match counting and effective-match definition}
 For a patient--donor pair $(g_p, g_d)$ and each locus $\ell$, allele-level matches are counted by a multiset intersection of the patient's two alleles against the donor's two alleles. Formally, if the patient carries $\{a_1, a_2\}$ and the donor $\{b_1, b_2\}$ at locus $\ell$, the per-locus match count is
@@ -250,11 +255,12 @@ Supplementary \cref{supp:alt-tau}. The direction of the headline result
 survives it; the magnitude does not, so we report the pooled definition,
 which is the conservative one.
 
-One analysis that would be informative is \emph{not} performed here. A
-haplotype-resampled model would relax the independence assumption between
-loci, and the source publishes multi-locus haplotype frequencies that would
-support it. It is left to future work, and no robustness claim is made on its
-behalf.
+The independence assumption between loci is examined but not removed. A
+haplotype-resampled model would remove it, and the source publishes six-locus
+haplotype frequencies that would support one, but AFND exposes only their most
+common few dozen per group. We therefore bound the error in one direction
+rather than correcting for it (\cref{sec:ld}); no two-sided robustness claim
+is made on its behalf.
 
 \subsection{Reproducibility}
 All analysis code, the data-fetching layer, figure generators, and tests are
@@ -269,7 +275,8 @@ PYTHONPATH=src python scripts/run_equity_analysis.py
 PYTHONPATH=src python scripts/make_entropy_figure.py
 PYTHONPATH=src python scripts/run_supplementary_analyses.py
 PYTHONPATH=src python scripts/make_supplementary_figures.py
-PYTHONPATH=src python -m pytest tests/        # 80 tests
+PYTHONPATH=src python scripts/bound_ld.py
+PYTHONPATH=src python -m pytest tests/        # 102 tests
 \end{verbatim}
 The main results involve no random numbers. Sampling enters only the
 supplementary implementation check of \Cref{supp:validation}, which draws
@@ -392,6 +399,71 @@ sensitivity analysis rather than a result. Its implication for the
 three-locus analysis is nonetheless specific: statements about \emph{which}
 group is best served are not robust and should always name the locus set.
 
+\subsection{Independence understates compatibility in every group}
+\label{sec:ld}
+The loci are convolved as though independent, and the HLA region is in strong
+linkage disequilibrium, so that assumption is wrong in a known direction. We
+can bound how wrong without being able to remove it.
+
+The source publishes six-locus haplotype frequencies \citep{gragert2013six},
+of which AFND exposes the most common $57$ to $81$ per group, covering
+$8.8$--$28.9\,\%$ of each group's haplotype mass. That is far too little to
+recompute the analysis under linkage disequilibrium. It is enough for a
+one-sided bound. Collapsing each haplotype onto HLA-A, -B and -DRB1 and
+summing, two individuals who carry the same unordered pair of haplotypes
+necessarily carry the same alleles at every locus, so they are a full match.
+Restricting to pairs drawn entirely from the observed haplotypes,
+\begin{equation}
+    L \;=\; \sum_{h \,\le\, h'} \Pr(\{h, h'\})^2
+    \label{eq:ld-bound}
+\end{equation}
+discards every unobserved haplotype and every full match that occurs without
+matching phase. $L$ is therefore a lower bound on the true full-match
+probability, with no assumption about the unseen mass.
+
+\begin{table}[htbp]
+\centering
+\caption{Lower bound on the full-match probability under linkage
+disequilibrium, against the independence estimate of \cref{tab:main}. Coverage
+is the share of each group's haplotype mass that AFND exposes. The final
+column is a floor, not an estimate: it is how far the independence model is
+understating \emph{at least}.}
+\label{tab:ld}
+\begin{tabular}{lrrrrr}
+\toprule
+Registry group & haps & coverage & independence & bound $L$ & at least \\
+\midrule
+    European Caucasian            &  81 & $25.0\,\%$ & $2.67\times10^{-6}$ & $7.55\times10^{-5}$ & $28\times$ \\
+    Chinese                       &  73 & $27.9\,\%$ & $2.65\times10^{-6}$ & $5.79\times10^{-5}$ & $22\times$ \\
+    Korean                        &  59 & $28.9\,\%$ & $8.72\times10^{-7}$ & $5.20\times10^{-5}$ & $60\times$ \\
+    South Asian Indian            &  68 & $18.3\,\%$ & $7.91\times10^{-7}$ & $1.31\times10^{-5}$ & $17\times$ \\
+    Middle Eastern or N.\ Africa  &  60 & $16.1\,\%$ & $3.48\times10^{-7}$ & $3.63\times10^{-6}$ & $10\times$ \\
+    African American              &  69 & $8.8\,\%$  & $2.23\times10^{-7}$ & $6.75\times10^{-7}$ & $3\times$ \\
+    Mexican or Chicano            &  67 & $16.3\,\%$ & $1.62\times10^{-7}$ & $3.42\times10^{-6}$ & $21\times$ \\
+    Hispanic South or Central Am. &  67 & $14.8\,\%$ & $9.81\times10^{-8}$ & $2.17\times10^{-6}$ & $22\times$ \\
+    Caribbean Hispanic            &  57 & $16.2\,\%$ & $8.99\times10^{-8}$ & $5.98\times10^{-6}$ & $67\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In every group the bound exceeds the independence estimate
+(\cref{tab:ld}), by factors from $3$ to $67$. The direction asserted in
+earlier drafts is therefore established rather than assumed: independence
+understates full-match compatibility, everywhere, and by a margin larger than
+any effect this paper reports.
+
+What the bound does \emph{not} support is a comparison between groups. Its
+tightness depends on how much of a group's haplotype mass AFND exposes, and
+that ranges from $8.8\,\%$ to $28.9\,\%$. The smallest factor belongs to the
+African American group, which also has the thinnest coverage; that is as
+easily a consequence of seeing less as of weaker linkage disequilibrium, and
+nothing here distinguishes the two. Ranking the groups by these factors, or
+applying them as corrections to \cref{tab:main}, would repeat in a new place
+the error this paper was rebuilt to remove: reading a quantity whose
+denominator varies as though it did not. Whether linkage disequilibrium moves
+the disparity measures at all is left open, and the complete haplotype tables
+would settle it.
+
 \section{Discussion}
 \label{sec:discussion}
 
@@ -473,14 +545,18 @@ rather than observed. Rare alleles carry more uncertainty than their reported
 precision suggests, and the estimates inherit the allele list and ambiguity
 structure of a 2013 release.
 
-\emph{Loci are treated as independent.} Match counts are convolved across
-loci under an independence assumption that linkage disequilibrium violates.
-The error is directional: it understates full-match probability in groups
-with common extended haplotypes, which are better characterised in European
-cohorts, so it is unlikely to manufacture the disparity reported here and may
-understate it. The source contains six-locus haplotype frequencies that would
-remove the assumption; incorporating them is the clearest available
-improvement and is not done here.
+\emph{Loci are treated as independent, and that understates every reported
+probability.} Match counts are convolved across loci under an independence
+assumption that linkage disequilibrium violates. We bound the resulting error
+rather than assert its direction (\cref{sec:ld}): in all nine groups the true
+full-match probability is at least $3$ to $66$ times the value reported in
+\cref{tab:main}. Those factors are floors from a partial haplotype table
+and are not comparable between groups, so they cannot be used to correct
+\cref{tab:main} or to say how the disparity measures would move. What they
+do establish is that every absolute probability here is a substantial
+underestimate, and that the gap between the independence model and reality is
+larger than any effect this paper reports. Removing the assumption needs the
+complete haplotype tables, not the subset available here.
 
 \emph{Locus coverage is uneven and the reported sample sizes conceal it.} All
 donors were typed at HLA-A, -B and -DRB1; only $25.8\,\%$ were typed at
@@ -509,9 +585,12 @@ calibrated value, and we do not claim any particular $\tau$ is achievable.
 
 \subsection*{Future work}
 The single most valuable extension is to replace the independence assumption
-with the six-locus haplotype frequencies published alongside the allele
-frequencies used here, which would make the full-match estimates directly
-comparable to registry match-rate models. Coupling the compatibility
+with the complete six-locus haplotype frequencies of \citet{gragert2013six},
+which would make the full-match estimates directly comparable to registry
+match-rate models. \Cref{sec:ld} shows the assumption costs at least a factor
+of $3$ to $67$ depending on the group, so this is not a refinement at the
+margin. The public AFND subset is not sufficient; the tables would have to come
+from the registry itself. Coupling the compatibility
 distribution to a registry composition and availability model would convert
 per-pair probabilities into patient-level search outcomes, which is the
 quantity clinical readers care about and the one this analysis deliberately

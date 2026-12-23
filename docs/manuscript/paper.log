@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  23 DEC 2026 15:28
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  23 DEC 2026 15:55
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -552,73 +552,73 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 ) [1
 
 {/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}] [2]
-<figures/fig1_schematic.pdf, id=122, 650.43pt x 549.25201pt>
+<figures/fig1_schematic.pdf, id=127, 650.43pt x 549.25201pt>
 File: figures/fig1_schematic.pdf Graphic file (type pdf)
 <use figures/fig1_schematic.pdf>
-Package pdftex.def Info: figures/fig1_schematic.pdf  used on input line 135.
+Package pdftex.def Info: figures/fig1_schematic.pdf  used on input line 140.
 (pdftex.def)             Requested size: 399.29463pt x 337.18875pt.
  [3] [4 <./figures/fig1_schematic.pdf>] [5] [6] [7]
-<figures/fig2_allele_entropy.pdf, id=261, 664.88402pt x 317.98799pt>
+<figures/fig2_allele_entropy.pdf, id=268, 664.88402pt x 317.98799pt>
 File: figures/fig2_allele_entropy.pdf Graphic file (type pdf)
 <use figures/fig2_allele_entropy.pdf>
-Package pdftex.def Info: figures/fig2_allele_entropy.pdf  used on input line 29
-6.
+Package pdftex.def Info: figures/fig2_allele_entropy.pdf  used on input line 30
+3.
 (pdftex.def)             Requested size: 375.80544pt x 179.73146pt.
  [8 <./figures/fig2_allele_entropy.pdf>]
 [9{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
-}] [10] [11] [12] (./paper.bbl [13])
-<figures/figS1_validation.pdf, id=364, 751.60799pt x 310.761pt>
+}] [10] [11] [12] [13] (./paper.bbl [14]) [15]
+<figures/figS1_validation.pdf, id=392, 751.60799pt x 310.761pt>
 File: figures/figS1_validation.pdf Graphic file (type pdf)
 <use figures/figS1_validation.pdf>
-Package pdftex.def Info: figures/figS1_validation.pdf  used on input line 579.
+Package pdftex.def Info: figures/figS1_validation.pdf  used on input line 658.
 (pdftex.def)             Requested size: 469.75502pt x 194.22514pt.
 
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.584 ...s predeclared five-standard-error bound.}
+l.663 ...s predeclared five-standard-error bound.}
                                                   
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.584 ...s predeclared five-standard-error bound.}
-                                                   [14]
-<figures/figS3_alt_tau.pdf, id=370, 780.51598pt x 317.98799pt>
+l.663 ...s predeclared five-standard-error bound.}
+                                                  
+<figures/figS3_alt_tau.pdf, id=394, 780.51598pt x 317.98799pt>
 File: figures/figS3_alt_tau.pdf Graphic file (type pdf)
 <use figures/figS3_alt_tau.pdf>
-Package pdftex.def Info: figures/figS3_alt_tau.pdf  used on input line 610.
+Package pdftex.def Info: figures/figS3_alt_tau.pdf  used on input line 689.
 (pdftex.def)             Requested size: 469.75502pt x 191.38136pt.
 
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.615 ...much faster under the per-locus reading.}
+l.694 ...much faster under the per-locus reading.}
                                                   
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.615 ...much faster under the per-locus reading.}
-                                                   [15 <./figures/figS1_validat
-ion.pdf>] [16 <./figures/figS3_alt_tau.pdf>] (./paper.aux)
+l.694 ...much faster under the per-locus reading.}
+                                                   [16 <./figures/figS1_validat
+ion.pdf>] [17 <./figures/figS3_alt_tau.pdf>] (./paper.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `paper.out' has not changed.
-(rerunfilecheck)             Checksum: C926C08756BB50F68368BCBE436CD6B6;4590.
+(rerunfilecheck)             Checksum: 1EF89BCDB1981BFEB1EBE0251F4DEF8D;4928.
  ) 
 Here is how much of TeX's memory you used:
- 18933 strings out of 467525
- 365222 string characters out of 5418982
+ 18942 strings out of 467525
+ 365329 string characters out of 5418982
  802528 words of memory out of 5000000
- 47416 multiletter control sequences out of 15000+600000
- 644918 words of font info for 180 fonts, out of 8000000 for 9000
+ 47423 multiletter control sequences out of 15000+600000
+ 644753 words of font info for 179 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,10n,80p,1426b,1195s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,10n,80p,1426b,1271s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb>
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><
@@ -636,10 +636,10 @@ ve/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive
 26/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/202
 6/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive
 /2026/texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb>
-Output written on paper.pdf (16 pages, 337423 bytes).
+Output written on paper.pdf (17 pages, 344164 bytes).
 PDF statistics:
- 602 PDF objects out of 1000 (max. 8388607)
- 301 compressed objects within 4 object streams
- 65 named destinations out of 1000 (max. 500000)
- 36021 words of extra memory for PDF output out of 42996 (max. 10000000)
+ 626 PDF objects out of 1000 (max. 8388607)
+ 323 compressed objects within 4 object streams
+ 69 named destinations out of 1000 (max. 500000)
+ 36029 words of extra memory for PDF output out of 42996 (max. 10000000)
 

@@ -1,0 +1,9 @@
+{
+  "population": "USA NMDP European Caucasian",
+  "url": "https://www.allelefrequencies.net/api/hla/haplotype-frequencies/search?population=USA+NMDP+European+Caucasian&size=500",
+  "sha256": "9976996be8ee9bea021bedf04ba0c541214734f28a9529c022f3f07daf98f31f",
+  "retrieved": "2026-12-23",
+  "n_records": 82,
+  "total_elements": 82,
+  "source": "Gragert L, Madbouly A, Freeman J, Maiers M. Hum Immunol 2013; 1313-1320. PMID 23806270. AFND exposes only the most common haplotypes of this table."
+}

@@ -1,0 +1,9 @@
+{
+  "population": "USA NMDP Korean",
+  "url": "https://www.allelefrequencies.net/api/hla/haplotype-frequencies/search?population=USA+NMDP+Korean&size=500",
+  "sha256": "36b35c0f5d8cd1cf69004a909024a7cddbf1b302b64301885b0a19c1cce732a4",
+  "retrieved": "2026-12-23",
+  "n_records": 60,
+  "total_elements": 60,
+  "source": "Gragert L, Madbouly A, Freeman J, Maiers M. Hum Immunol 2013; 1313-1320. PMID 23806270. AFND exposes only the most common haplotypes of this table."
+}

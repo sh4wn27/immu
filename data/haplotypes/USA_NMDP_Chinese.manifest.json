@@ -1,0 +1,9 @@
+{
+  "population": "USA NMDP Chinese",
+  "url": "https://www.allelefrequencies.net/api/hla/haplotype-frequencies/search?population=USA+NMDP+Chinese&size=500",
+  "sha256": "2e8e997c6739c418a5354d6defbce1a94aeab9520665afeb3841f8fd52b5ad03",
+  "retrieved": "2026-12-23",
+  "n_records": 74,
+  "total_elements": 74,
+  "source": "Gragert L, Madbouly A, Freeman J, Maiers M. Hum Immunol 2013; 1313-1320. PMID 23806270. AFND exposes only the most common haplotypes of this table."
+}
