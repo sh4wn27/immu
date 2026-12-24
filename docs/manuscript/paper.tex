@@ -1,7 +1,10 @@
 % Modeling the equity impact of partial HLA mismatch tolerance
 % via biodegradable stealth coatings: an exact population-genetics model.
 %
-% Target venue: Journal of Emerging Investigators (JEI).
+% Target venue: National High School Journal of Science (NHSJS).
+% NOT JEI: it excludes "Mathematical modeling (unless it has supporting
+% experiments)", Statistics, Theoretical science and Computer science,
+% and requires an adult senior author. Checked 2026-12-23.
 % Build: pdflatex paper && bibtex paper && pdflatex paper && pdflatex paper
 %
 % Numbers in this manuscript are computed exactly, by convolving per-locus
@@ -54,71 +57,36 @@ Huanxuan Li\\
 \begin{document}
 \maketitle
 
-\begin{center}
-\fbox{\begin{minipage}{0.92\linewidth}
-\textbf{DRAFT --- internal review copy (2026-12-23).}
-Every section has now been written against real data: nine USA NMDP registry
-groups across HLA-A, -B and -DRB1, held in the project's provenance database
-and traceable to archived source responses. The supplementary material was
-recomputed on the same data on 2026-12-23; it had been left on the discarded
-synthetic tables when the main text was rewritten, and its numbers
-contradicted the Results. The convergence appendix was dropped rather than
-recomputed, because the reported values are exact and have no sampling error
-to converge.
-
-Which immune reaction the tolerance parameter represents is now resolved: it
-is read throughout as host-versus-graft only (see the Discussion), and
-Figure~1 says so.
-
-Linkage disequilibrium is still assumed away in the reported numbers, but it
-is no longer merely asserted to be harmless: \cref{sec:ld} bounds the error
-below and shows independence understates full-match compatibility in all nine
-groups, by at least $3$ to $67$ times. Removing the assumption needs the
-complete haplotype tables, which AFND does not carry.
-
-An earlier version of this manuscript reported results from fabricated
-allele-frequency tables, including a claim of an ``85\,\% reduction in
-disparity''. Those numbers and that claim have been removed. Provenance of
-every current number is recorded in
-\texttt{docs/REVIEW\_AND\_CLAIM\_LEDGER.md}.
-\end{minipage}}
-\end{center}
-
-
 % ---------------------------------------------------------------
 \begin{abstract}
 Allogeneic haematopoietic stem cell transplantation depends on HLA
 compatibility, and the probability of finding a compatible donor is
-stratified by ancestry. Cell-surface engineering that masks HLA epitopes has
-been proposed as a way to make partial mismatches acceptable, but the
-population-level consequences of relaxing the matching threshold have not
-been quantified from registry-scale data. We used two-field HLA-A, -B and
+stratified by ancestry. Cell-surface engineering that masks HLA epitopes
+could make partial mismatches acceptable, but its population-level
+consequences have not been quantified from registry-scale data. We used
+two-field HLA-A, -B and
 -DRB1 allele frequencies for nine self-reported race and ethnicity groups in
 the United States donor registry (\num{70890} to \num{1242890} donors per
-group) \citep{gragert2013six}, obtained from the Allele Frequency Net
-Database \citep{gonzalez2020afnd}, and computed random-pair compatibility
-\emph{exactly} by convolving per-locus Hardy--Weinberg distributions, under
-tolerance $\tau \in \{0, 1, 2\}$ pooled allele mismatches. Strict ($\tau=0$)
+group), and computed random-pair compatibility \emph{exactly} by convolving
+per-locus Hardy--Weinberg distributions under a tolerance of
+$\tau \in \{0, 1, 2\}$ pooled allele mismatches. Strict ($\tau=0$)
 compatibility ranged from $2.67\times10^{-6}$ in European Caucasian donors to
 $8.99\times10^{-8}$ in Caribbean Hispanic donors, a 29.7-fold spread that
-tracks allele-frequency diversity almost exactly: mean per-locus Shannon
-entropy was lowest in the best-served group (4.06 bits) and close to the
-maximum in the worst-served (4.86 bits, against 4.88 bits for the most
-diverse group). Relaxing the threshold to $\tau=2$ reduced the
-best-to-worst \emph{ratio} from 29.7 to 8.6, but increased the \emph{absolute}
-difference between them from $2.58\times10^{-6}$ to $3.71\times10^{-3}$, a
-factor of \num{1436}. These two statements are both correct and answer
+tracks allele-frequency diversity rather than ancestry as such: the two
+best-served groups differ by under one per cent. Relaxing the threshold to
+$\tau=2$ reduced the best-to-worst
+\emph{ratio} from 29.7 to 8.6, but increased the \emph{absolute} difference
+between them \num{1436}-fold. Both statements are correct and answer
 different questions; reporting only the first overstates the equity benefit.
-The measure that distinguishes them is each group's gain relative to its own
+The measure that separates them is each group's gain against its own
 baseline, which is monotonically inverse to that baseline: the worst-served
-group gained \num{5444}-fold from $\tau=0$ to $\tau=2$ against \num{1570}-fold
-for the best-served. Relaxed matching therefore helps under-served groups
-disproportionately in relative terms while widening absolute differences. We
-report compatibility between random pairs, not donor-search success, which
-additionally depends on registry size and donor availability. Loci are
-modelled as independent; bounding the linkage disequilibrium that ignores
-shows every absolute probability reported here is an underestimate, in all
-nine groups and by at least threefold.
+group gained \num{5444}-fold against \num{1570}-fold for the best-served.
+Relaxed matching therefore helps under-served groups disproportionately in
+relative terms while widening absolute differences. We report compatibility
+between random pairs, not donor-search success. Loci are modelled as
+independent; bounding the linkage disequilibrium this ignores shows every
+absolute probability here is an underestimate, in all nine groups and by at
+least threefold.
 \end{abstract}
 
 % ---------------------------------------------------------------
@@ -276,7 +244,7 @@ PYTHONPATH=src python scripts/make_entropy_figure.py
 PYTHONPATH=src python scripts/run_supplementary_analyses.py
 PYTHONPATH=src python scripts/make_supplementary_figures.py
 PYTHONPATH=src python scripts/bound_ld.py
-PYTHONPATH=src python -m pytest tests/        # 102 tests
+PYTHONPATH=src python -m pytest tests/        # 109 tests
 \end{verbatim}
 The main results involve no random numbers. Sampling enters only the
 supplementary implementation check of \Cref{supp:validation}, which draws
@@ -460,9 +428,23 @@ easily a consequence of seeing less as of weaker linkage disequilibrium, and
 nothing here distinguishes the two. Ranking the groups by these factors, or
 applying them as corrections to \cref{tab:main}, would repeat in a new place
 the error this paper was rebuilt to remove: reading a quantity whose
-denominator varies as though it did not. Whether linkage disequilibrium moves
-the disparity measures at all is left open, and the complete haplotype tables
-would settle it.
+denominator varies as though it did not.
+
+A second, weaker check speaks to the same question without that defect. The
+ratio of a haplotype's observed frequency to the product of its marginal
+allele frequencies measures how far that haplotype departs from independence
+one haplotype at a time, so it does not scale with how many haplotypes the
+source exposes. Median departures run from $11$ to $60$-fold across the nine
+groups, a $5.7$-fold spread against the $30$-fold disparity between the groups
+themselves, and their rank correlation with how well served a group is comes
+to $+0.38$ over nine points --- no relationship worth the name. We report this
+because we ran it, not because it settles anything. It is computed on each
+group's most common haplotypes, which is exactly where departures from
+independence concentrate, and nine points will not carry an inference either
+way. It gives no reason to expect linkage disequilibrium to reorder the
+groups; it is not evidence that the disparity measures survive. Whether
+linkage disequilibrium moves them at all is left open, and the complete
+haplotype tables would settle it.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -622,6 +604,29 @@ All analysis code, data-fetching scripts, and figure-generation code are availab
 
 \section*{Author contributions}
 H.L.\ designed the study, wrote the analysis code, performed the analyses, and wrote the manuscript.
+
+\section*{Use of artificial intelligence}
+% [AUTHOR ACTION BEFORE SUBMISSION] NHSJS permits AI for code and analysis but
+% NOT for drafting or rewriting prose. The second paragraph below is accurate
+% as of this draft and would not satisfy that policy. Rewrite the
+% AI-drafted passages in your own words, then cut that paragraph down to the
+% code-and-verification use the policy allows.
+An AI coding assistant (Anthropic Claude, via Claude Code) was used for
+software work and verification: writing and debugging the analysis and figure
+code, deriving and checking the closed forms in \cref{sec:closed-form} and the
+bound in \cref{sec:ld} against exhaustive enumeration, writing the test suite,
+and auditing every reported number against the committed results files.
+Several errors reported here were found that way, including two incorrect
+closed-form expressions in an earlier draft and a supplementary section that
+had been left on superseded data.
+
+The same assistant also drafted prose in this manuscript, including parts of
+the Methods, \cref{sec:ld}, the Limitations and the supplementary sections.
+All of it was reviewed by the author.
+
+The author designed the study, chose the population slate, made the modelling
+decisions, interpreted the results, and takes responsibility for every claim
+in this manuscript.
 
 % ---------------------------------------------------------------
 \bibliographystyle{plainnat}

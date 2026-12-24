@@ -13,6 +13,8 @@ import numpy as np
 import pytest
 
 from hla_sim.haplotypes import (
+    enrichment_ratios,
+    spearman,
     MAX_PAGE_SIZE,
     PERCENT,
     build_query,
@@ -157,3 +159,58 @@ def test_build_query_rejects_an_oversize_page():
 def test_identical_pair_probability_rejects_impossible_mass():
     with pytest.raises(ValueError, match="above one"):
         identical_pair_probability({("A",): 0.7, ("B",): 0.7})
+
+
+# --- enrichment, the coverage-independent companion to the bound ------------
+
+def test_enrichment_is_one_when_loci_are_independent():
+    """Built from marginals by multiplication, every haplotype scores 1."""
+    marginals = [{"A1": 0.6, "A2": 0.4}, {"B1": 0.5, "B2": 0.5}]
+    observed = {(a, b): fa * fb
+                for a, fa in marginals[0].items()
+                for b, fb in marginals[1].items()}
+    e = enrichment_ratios(observed, marginals)
+    assert e["median"] == pytest.approx(1.0)
+    assert e["min"] == pytest.approx(1.0)
+    assert e["max"] == pytest.approx(1.0)
+
+
+def test_enrichment_exceeds_one_under_linkage_disequilibrium():
+    """Perfect correlation across loci doubles each surviving haplotype."""
+    marginals = [{"A1": 0.5, "A2": 0.5}, {"B1": 0.5, "B2": 0.5}]
+    observed = {("A1", "B1"): 0.5, ("A2", "B2"): 0.5}
+    e = enrichment_ratios(observed, marginals)
+    assert e["median"] == pytest.approx(2.0)
+
+
+def test_enrichment_does_not_scale_with_how_many_haplotypes_are_seen():
+    """The point of the ratio: a subset gives the same median as the whole."""
+    marginals = [{"A1": 0.5, "A2": 0.5}, {"B1": 0.5, "B2": 0.5}]
+    full = {("A1", "B1"): 0.5, ("A2", "B2"): 0.5}
+    subset = {("A1", "B1"): 0.5}
+    assert (enrichment_ratios(subset, marginals)["median"]
+            == pytest.approx(enrichment_ratios(full, marginals)["median"]))
+
+
+def test_enrichment_drops_haplotypes_whose_allele_is_absent():
+    marginals = [{"A1": 1.0}, {"B1": 1.0}]
+    observed = {("A1", "B1"): 0.5, ("A9", "B1"): 0.5}
+    e = enrichment_ratios(observed, marginals)
+    assert e["n_scored"] == 1 and e["n_dropped"] == 1
+
+
+def test_enrichment_rejects_a_haplotype_of_the_wrong_width():
+    with pytest.raises(ValueError, match="one allele per marginal"):
+        enrichment_ratios({("A1",): 1.0}, [{"A1": 1.0}, {"B1": 1.0}])
+
+
+def test_spearman_recovers_monotone_relationships():
+    assert spearman([1, 2, 3, 4], [10, 20, 30, 40]) == pytest.approx(1.0)
+    assert spearman([1, 2, 3, 4], [40, 30, 20, 10]) == pytest.approx(-1.0)
+    # Monotone but not linear still ranks perfectly.
+    assert spearman([1, 2, 3, 4], [1, 4, 9, 16]) == pytest.approx(1.0)
+
+
+def test_spearman_rejects_mismatched_input():
+    with pytest.raises(ValueError):
+        spearman([1, 2, 3], [1, 2])

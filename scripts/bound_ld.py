@@ -56,8 +56,12 @@ from hla_sim.database import connect, load_dataset  # noqa: E402
 from hla_sim.haplotypes import (  # noqa: E402
     archive,
     build_query,
+    collapse,
+    enrichment_ratios,
     identical_pair_probability,
     independence_full_match,
+    parse_response,
+    spearman,
     table_from_response,
 )
 
@@ -91,14 +95,22 @@ def slate_populations(conn) -> list[str]:
 
 def allele_tables(conn, population: str) -> list[np.ndarray]:
     """Renormalised per-locus allele frequencies, as the primary analysis uses."""
-    tables = []
+    return [f for _, f in _tables(conn, population)]
+
+
+def allele_marginals(conn, population: str) -> list[dict[str, float]]:
+    """The same frequencies keyed by allele name, for scoring haplotypes."""
+    return [dict(zip(alleles, freqs)) for alleles, freqs in _tables(conn, population)]
+
+
+def _tables(conn, population: str):
     for locus in PRIMARY_LOCI:
         dataset_id = conn.execute(
             "SELECT dataset_id FROM datasets WHERE population=? AND locus=?",
             (population, locus)).fetchone()[0]
-        freqs = np.asarray(load_dataset(conn, dataset_id).freqs, dtype=float)
-        tables.append(freqs / freqs.sum())
-    return tables
+        table = load_dataset(conn, dataset_id)
+        freqs = np.asarray(table.freqs, dtype=float)
+        yield table.alleles, freqs / freqs.sum()
 
 
 def fetch(population: str, *, attempts: int = 5) -> bytes:
@@ -159,6 +171,8 @@ def main() -> None:
                                         PRIMARY_LOCI)
             lower = identical_pair_probability(table.frequencies)
             independence = independence_full_match(allele_tables(conn, population))
+            enrichment = enrichment_ratios(table.frequencies,
+                                           allele_marginals(conn, population))
             results[population] = {
                 "n_source_haplotypes": table.n_source_records,
                 "n_collapsed_haplotypes": len(table.frequencies),
@@ -166,6 +180,7 @@ def main() -> None:
                 "independence_full_match": independence,
                 "ld_lower_bound": lower,
                 "understatement_factor": lower / independence,
+                "enrichment": enrichment,
                 "source_sha256": table.source_sha256,
             }
     finally:
@@ -202,6 +217,37 @@ def main() -> None:
           f"The direction is established for\n  every group; the magnitudes are "
           f"floors, not estimates.")
 
+    # Is the enrichment systematically related to how well served a group is?
+    # That is the pattern that would threaten the reported disparity measures.
+    order = sorted(results, key=lambda p: -results[p]["independence_full_match"])
+    ranks = [order.index(p) + 1 for p in results]
+    medians = [results[p]["enrichment"]["median"] for p in results]
+    rho = spearman(ranks, medians)
+    med_by_pop = {p: results[p]["enrichment"]["median"] for p in results}
+    lo = min(med_by_pop, key=med_by_pop.get)
+    hi = max(med_by_pop, key=med_by_pop.get)
+
+    print(f"\n  Per-haplotype enrichment, p_observed / p_independent")
+    print(f"  {'population':<28}{'median':>9}{'IQR':>18}{'weighted mean':>15}")
+    for population in order:
+        e = results[population]["enrichment"]
+        iqr = f"{e['q1']:.0f}-{e['q3']:.0f}"
+        print(f"  {LABELS.get(population, population):<28}{e['median']:>9.0f}"
+              f"{iqr:>18}{e['weighted_mean']:>15.0f}")
+    print(f"\n  Medians span {med_by_pop[lo]:.0f}x ({LABELS.get(lo, lo)}) to "
+          f"{med_by_pop[hi]:.0f}x ({LABELS.get(hi, hi)}),")
+    print(f"  a {med_by_pop[hi] / med_by_pop[lo]:.1f}x spread against the "
+          f"{max(r['independence_full_match'] for r in results.values()) / min(r['independence_full_match'] for r in results.values()):.0f}x "
+          f"disparity between groups.")
+    print(f"  Spearman(baseline rank, median enrichment) = {rho:+.2f} over "
+          f"{len(results)} groups:")
+    print(f"  no systematic relationship, so nothing here suggests linkage")
+    print(f"  disequilibrium reorders the groups. Underpowered, and computed on")
+    print(f"  the most common haplotypes, so it cannot show that it does not.")
+
+    results_meta = {"spearman_rank_vs_enrichment": rho,
+                    "median_enrichment_spread": med_by_pop[hi] / med_by_pop[lo]}
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({
         "loci": list(PRIMARY_LOCI),
@@ -209,6 +255,7 @@ def main() -> None:
         "caveat": "Coverage varies by population; factors are floors and are "
                   "not comparable between populations.",
         "per_population": results,
+        "enrichment_summary": results_meta,
     }, indent=2) + "\n")
     print(f"\n  wrote {args.out.relative_to(PROJECT_ROOT)}")
 

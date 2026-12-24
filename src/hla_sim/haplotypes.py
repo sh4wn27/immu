@@ -199,6 +199,63 @@ def independence_full_match(allele_frequencies: list[np.ndarray]) -> float:
                           for f in allele_frequencies]))
 
 
+def enrichment_ratios(observed: dict[tuple[str, ...], float],
+                      marginals: list[dict[str, float]]) -> dict:
+    """How many times more common each observed haplotype is than independence says.
+
+    ``r_h = p_observed(h) / prod_l f_l(allele of h at l)``. Unlike the bound,
+    this is a ratio per haplotype rather than a sum over a set, so it does not
+    scale with how many haplotypes the source exposes, and the values are
+    therefore more comparable between populations than the bound is.
+
+    It is still computed on the *most common* haplotypes, which is where
+    linkage disequilibrium concentrates, so these are enrichments on a selected
+    tail and not population averages. Treat a difference between groups as a
+    hint, never as a measurement.
+
+    Returns the ratios with their quartiles and the mass-weighted mean, plus
+    the count of haplotypes dropped because an allele was absent from the
+    marginal table.
+    """
+    ratios, weights, dropped = [], [], 0
+    for alleles, p_obs in observed.items():
+        if len(alleles) != len(marginals):
+            raise ValueError("Each haplotype must carry one allele per marginal")
+        independent = 1.0
+        for allele, marginal in zip(alleles, marginals):
+            independent *= marginal.get(allele, 0.0)
+        if independent <= 0:
+            dropped += 1
+            continue
+        ratios.append(p_obs / independent)
+        weights.append(p_obs)
+
+    if not ratios:
+        raise ValueError("No haplotype could be scored against the marginals")
+    r = np.asarray(ratios, dtype=float)
+    w = np.asarray(weights, dtype=float)
+    q1, median, q3 = (float(x) for x in np.percentile(r, [25, 50, 75]))
+    return {"n_scored": len(ratios), "n_dropped": dropped,
+            "median": median, "q1": q1, "q3": q3,
+            "weighted_mean": float(np.sum(w * r) / np.sum(w)),
+            "min": float(r.min()), "max": float(r.max())}
+
+
+def spearman(x, y) -> float:
+    """Rank correlation, without pulling in SciPy for one number."""
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    if x.size != y.size or x.size < 2:
+        raise ValueError("Two equal-length sequences of at least two values")
+
+    def ranks(v):
+        order = np.argsort(v)
+        out = np.empty(v.size, dtype=float)
+        out[order] = np.arange(1, v.size + 1)
+        return out
+
+    return float(np.corrcoef(ranks(x), ranks(y))[0, 1])
+
+
 def _values(frequencies):
     if isinstance(frequencies, dict):
         return list(frequencies.values())
